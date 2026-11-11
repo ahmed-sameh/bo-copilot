@@ -19,7 +19,9 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    ports: ["5432:5432"]
+    # host port 5433 (not 5432) so it never clashes with a Postgres already installed on your machine.
+    # Inside Docker the services still connect to postgres:5432.
+    ports: ["5433:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
@@ -34,6 +36,7 @@ services:
   discovery-server:
     build: { context: ., args: { MODULE: discovery-server } }
     image: bo-copilot/discovery-server
+    restart: on-failure
     environment:
       EUREKA_HOSTNAME: discovery-server
     ports: ["8761:8761"]
@@ -44,6 +47,7 @@ services:
   api-gateway:
     build: { context: ., args: { MODULE: api-gateway } }
     image: bo-copilot/api-gateway
+    restart: on-failure
     environment:
       <<: *service-env
     ports: ["8080:8080"]
@@ -58,6 +62,7 @@ services:
   auth-service:
     build: { context: ., args: { MODULE: auth-service } }
     image: bo-copilot/auth-service
+    restart: on-failure
     environment:
       <<: *service-env
       DB_NAME: auth_db
@@ -74,6 +79,7 @@ services:
   copilot-service:
     build: { context: ., args: { MODULE: copilot-service } }
     image: bo-copilot/copilot-service
+    restart: on-failure
     environment:
       <<: *service-env
       DB_NAME: copilot_db
@@ -93,6 +99,7 @@ services:
   request-service:
     build: { context: ., args: { MODULE: request-service } }
     image: bo-copilot/request-service
+    restart: on-failure
     environment:
       <<: *service-env
       DB_NAME: request_db
@@ -110,6 +117,7 @@ services:
   audit-service:
     build: { context: ., args: { MODULE: audit-service } }
     image: bo-copilot/audit-service
+    restart: on-failure
     environment:
       <<: *service-env
       DB_NAME: audit_db

@@ -5,7 +5,7 @@ spring:
   application:
     name: audit-service
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:audit_db}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:audit_db}
     username: ${DB_USER:audit_user}
     password: ${DB_PASSWORD:audit_pass}
   jpa:

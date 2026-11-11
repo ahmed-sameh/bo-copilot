@@ -4,6 +4,8 @@ Banking Operations Copilot: a Spring Boot microservices skeleton (ITI graduation
 This version is **config only**. There's no business logic yet, but every service starts, registers with Eureka,
 is reachable through the gateway, and can talk to the others over REST (Feign). There's no message broker: services talk to each other only over REST.
 
+> **New to the project? Start with [SETUP.md](SETUP.md)**, the step-by-step guide to run everything.
+
 ## Stack
 Java 21 · Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · Spring AI 1.1.8 · PostgreSQL 16 (pgvector image) · Docker Compose
 
@@ -49,7 +51,7 @@ docker compose up --build     # first build downloads Maven deps, so it takes a 
 
 ## Run locally from the IDE (for development)
 ```bash
-docker compose up -d postgres                # infrastructure only
+docker compose up -d postgres                # infrastructure only (Postgres on localhost:5433)
 mvn clean install -DskipTests                # builds common-lib first
 ```
 Then start the apps in this order: `discovery-server` → `auth-service` → `request-service`, `audit-service`, `copilot-service` → `api-gateway`.
@@ -85,5 +87,6 @@ A Postman collection with tests for all of this is in `postman/bo-copilot.postma
 ## Notes
 - The JWT signing key is generated when auth-service starts, so old tokens stop working after a restart. That's fine locally; use a keystore later.
 - The `/api/*/ping` endpoints only exist to check the wiring. Remove them when real endpoints exist.
+- Postgres is published on **localhost:5433** (not 5432) so it never clashes with a Postgres installed on your machine. Connect a DB tool with `localhost:5433`, user `postgres` / `postgres`.
 - Docker Compose publishes every service port so you can test each one directly. In a real deployment, only expose the gateway (8080), because `/internal/**` endpoints don't require a token.
 - Never edit a Flyway migration that already ran. Add `V2__...sql`, `V3__...sql` instead.

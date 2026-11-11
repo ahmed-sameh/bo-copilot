@@ -5,7 +5,7 @@ spring:
   application:
     name: copilot-service
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:copilot_db}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:copilot_db}
     username: ${DB_USER:copilot_user}
     password: ${DB_PASSWORD:copilot_pass}
   jpa:

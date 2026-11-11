@@ -1,0 +1,63 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: copilot-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:copilot_db}
+    username: ${DB_USER:copilot_user}
+    password: ${DB_PASSWORD:copilot_pass}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # Flyway owns the schema
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${AUTH_JWKS_URI:http://localhost:8081/api/auth/.well-known/jwks.json}
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:replace-me}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:gpt-4o-mini}
+  cloud:
+    circuitbreaker:
+      resilience4j:
+        # run Feign calls on the caller's thread so the JWT and correlation ID are forwarded;
+        # timeouts come from the Feign read-timeout below
+        disable-thread-pool: true
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 3000
+            read-timeout: 10000
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    correlation: "[%X{correlationId:-}] "

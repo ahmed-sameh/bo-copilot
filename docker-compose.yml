@@ -1,0 +1,128 @@
+name: bo-copilot
+
+x-service-env: &service-env
+  EUREKA_URL: http://discovery-server:8761/eureka
+  AUTH_JWKS_URI: http://auth-service:8081/api/auth/.well-known/jwks.json
+  DB_HOST: postgres
+  DB_PORT: 5432
+
+x-healthcheck: &app-health
+  interval: 10s
+  timeout: 5s
+  retries: 30
+  start_period: 30s
+
+services:
+  # ---------- infrastructure ----------
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+
+  # ---------- platform ----------
+  discovery-server:
+    build: { context: ., args: { MODULE: discovery-server } }
+    image: bo-copilot/discovery-server
+    environment:
+      EUREKA_HOSTNAME: discovery-server
+    ports: ["8761:8761"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8761/actuator/health"]
+      <<: *app-health
+
+  api-gateway:
+    build: { context: ., args: { MODULE: api-gateway } }
+    image: bo-copilot/api-gateway
+    environment:
+      <<: *service-env
+    ports: ["8080:8080"]
+    depends_on:
+      discovery-server: { condition: service_healthy }
+      auth-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+      <<: *app-health
+
+  # ---------- business services ----------
+  auth-service:
+    build: { context: ., args: { MODULE: auth-service } }
+    image: bo-copilot/auth-service
+    environment:
+      <<: *service-env
+      DB_NAME: auth_db
+      DB_USER: auth_user
+      DB_PASSWORD: auth_pass
+    ports: ["8081:8081"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8081/actuator/health"]
+      <<: *app-health
+
+  copilot-service:
+    build: { context: ., args: { MODULE: copilot-service } }
+    image: bo-copilot/copilot-service
+    environment:
+      <<: *service-env
+      DB_NAME: copilot_db
+      DB_USER: copilot_user
+      DB_PASSWORD: copilot_pass
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-replace-me}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    ports: ["8083:8083"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+      auth-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8083/actuator/health"]
+      <<: *app-health
+
+  request-service:
+    build: { context: ., args: { MODULE: request-service } }
+    image: bo-copilot/request-service
+    environment:
+      <<: *service-env
+      DB_NAME: request_db
+      DB_USER: request_user
+      DB_PASSWORD: request_pass
+    ports: ["8084:8084"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+      auth-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8084/actuator/health"]
+      <<: *app-health
+
+  audit-service:
+    build: { context: ., args: { MODULE: audit-service } }
+    image: bo-copilot/audit-service
+    environment:
+      <<: *service-env
+      DB_NAME: audit_db
+      DB_USER: audit_user
+      DB_PASSWORD: audit_pass
+    ports: ["8085:8085"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+      auth-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8085/actuator/health"]
+      <<: *app-health
+
+volumes:
+  pgdata:

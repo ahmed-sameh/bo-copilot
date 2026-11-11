@@ -1,0 +1,89 @@
+# bo-copilot
+
+Banking Operations Copilot: a Spring Boot microservices skeleton (ITI graduation project).
+This version is **config only**. There's no business logic yet, but every service starts, registers with Eureka,
+is reachable through the gateway, and can talk to the others over REST (Feign). There's no message broker: services talk to each other only over REST.
+
+## Stack
+Java 21 · Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · Spring AI 1.1.8 · PostgreSQL 16 (pgvector image) · Docker Compose
+
+## Services
+
+| Module | Port | Job | Database |
+| --- | --- | --- | --- |
+| discovery-server | 8761 | Eureka registry (dashboard: http://localhost:8761) | none |
+| api-gateway | 8080 | Single entry point: routing, JWT check, correlation ID, CORS | none |
+| auth-service | 8081 | Users, roles, login, JWT signing (RS256), JWKS endpoint | auth_db |
+| copilot-service | 8083 | AI copilot, agents (Spring AI); calls other services with Feign | copilot_db |
+| request-service | 8084 | Service requests, approval, simulated execution | request_db |
+| audit-service | 8085 | Audit trail and AI usage: receives events at `POST /internal/audit/events` | audit_db |
+| common-lib | none | Shared auto-config: correlation ID filter, JWT resource server, Feign header forwarding, and the `AuditEvent` contract | none |
+
+Port 8082 is kept free for `knowledge-service`, to be added later.
+
+## Gateway routes
+
+| Path | Service |
+| --- | --- |
+| `/api/auth/**`, `/api/users/**` | auth-service |
+| `/api/requests/**`, `/api/approvals/**` | request-service |
+| `/api/audit/**` | audit-service |
+| `/api/copilot/**` | copilot-service |
+
+Public (no token needed): `/api/auth/**`, `/api/*/ping/**`, `/actuator/health`. Everything else needs `Authorization: Bearer <JWT>`.
+`/internal/**` endpoints are for service-to-service calls only. The gateway never routes them.
+
+## How the services communicate
+- **Discovery:** every service registers with Eureka. The gateway uses `lb://<service-name>` and Feign uses `@FeignClient(name = "<service-name>")`, so nothing hard-codes a host or port.
+- **Sync (Feign):** see `copilot-service/.../client/RequestServiceClient.java`. common-lib forwards the caller's `Authorization` header and `X-Correlation-Id` on every Feign call. Resilience4j provides the fallback when a service is down.
+- **Audit events (REST):** services send an `AuditEvent` (from common-lib) to audit-service with a Feign client: `AuditClient` in request-service and `AuditServiceClient` in copilot-service, calling `POST /internal/audit/events`. If audit-service is down, the fallback logs a warning and the main action still succeeds.
+- **Security:** auth-service publishes its public key at `/api/auth/.well-known/jwks.json`. The gateway and every service validate JWTs against it. Roles come from the `roles` claim (`EMPLOYEE`, `SUPERVISOR`), and `SUPERVISOR` inherits `EMPLOYEE`. Use `@PreAuthorize("hasRole('SUPERVISOR')")` in services.
+- **Tracing:** the gateway sets `X-Correlation-Id`, and every log line prints it as `[id]`.
+- **Databases:** one Postgres container with one database and login per service (`docker/postgres/init.sql`). Each service owns its schema through Flyway (`src/main/resources/db/migration`).
+
+## Run everything with Docker (recommended)
+```bash
+cp .env.example .env          # optional: put your OPENAI_API_KEY here
+docker compose up --build     # first build downloads Maven deps, so it takes a few minutes
+```
+
+## Run locally from the IDE (for development)
+```bash
+docker compose up -d postgres                # infrastructure only
+mvn clean install -DskipTests                # builds common-lib first
+```
+Then start the apps in this order: `discovery-server` → `auth-service` → `request-service`, `audit-service`, `copilot-service` → `api-gateway`.
+All defaults in `application.yml` point to `localhost`, so no extra config is needed.
+
+## Check that it works
+```bash
+# every service through the gateway
+curl localhost:8080/api/auth/ping
+curl localhost:8080/api/requests/ping
+curl localhost:8080/api/audit/ping
+curl localhost:8080/api/copilot/ping
+
+# copilot -> request + audit via Feign, and one audit event sent to audit
+curl -H "X-Correlation-Id: demo-1" localhost:8080/api/copilot/ping/downstream
+curl localhost:8080/api/audit/ping/events          # eventsReceived goes up
+
+# security: protected route without a token -> 401
+curl -i localhost:8080/api/requests
+```
+Dashboard: Eureka http://localhost:8761
+
+A Postman collection with tests for all of this is in `postman/bo-copilot.postman_collection.json` (Import, then Run collection).
+
+## Where to start coding
+| Owner | Next step |
+| --- | --- |
+| Lead | auth-service: `users` table (V2 migration), login endpoint that issues JWTs with the `JwtEncoder` bean (claims: `sub`, `userId`, `roles`) |
+| request-service dev | `ServiceRequest` entity + V2 migration, CRUD for own drafts, state machine |
+| copilot-service dev | Spring AI chat call, then the agents. Add a `knowledge-service` Feign client when it exists |
+| knowledge dev | create `knowledge-service` (port 8082) from request-service as a template, enable `vector` in `knowledge_db` |
+
+## Notes
+- The JWT signing key is generated when auth-service starts, so old tokens stop working after a restart. That's fine locally; use a keystore later.
+- The `/api/*/ping` endpoints only exist to check the wiring. Remove them when real endpoints exist.
+- Docker Compose publishes every service port so you can test each one directly. In a real deployment, only expose the gateway (8080), because `/internal/**` endpoints don't require a token.
+- Never edit a Flyway migration that already ran. Add `V2__...sql`, `V3__...sql` instead.

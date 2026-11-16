@@ -1,6 +1,7 @@
 package com.bo.auth.entity;
 
 
+import com.bo.common.security.Role;
 import jakarta.persistence.*;
 import lombok.*;
 

@@ -346,26 +346,6 @@
       "name": "5. Security",
       "item": [
         {
-          "name": "JWKS public key is reachable",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"has RSA key\", () => pm.expect(pm.response.json().keys[0].kty).to.eql(\"RSA\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gateway}}/api/auth/.well-known/jwks.json"
-          }
-        },
-        {
           "name": "Protected route without token -> 401",
           "event": [
             {

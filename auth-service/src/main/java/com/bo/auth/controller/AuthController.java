@@ -1,13 +1,14 @@
-package com.bo.auth.api;
+package com.bo.auth.controller;
 
-import com.bo.auth.api.dto.LoginRequest;
-import com.bo.auth.api.dto.LoginResponse;
-import com.bo.auth.api.dto.RegisterRequest;
+import com.bo.auth.dto.LoginRequest;
+import com.bo.auth.dto.LoginResponse;
+import com.bo.auth.dto.RegisterRequest;
 import com.bo.auth.service.AuthService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +33,8 @@ public class AuthController {
             @Valid @RequestBody RegisterRequest request
     ) {
         authService.register(request);
-
-        return ResponseEntity.status(201).build();
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .build();
     }
 }

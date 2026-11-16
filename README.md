@@ -15,7 +15,7 @@ Java 21 · Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · Spring AI 1.1.8 · Pos
 | --- | --- | --- | --- |
 | discovery-server | 8761 | Eureka registry (dashboard: http://localhost:8761) | none |
 | api-gateway | 8080 | Single entry point: routing, JWT check, correlation ID, CORS | none |
-| auth-service | 8081 | Users, roles, login, JWT signing (RS256), JWKS endpoint | auth_db |
+| auth-service | 8081 | Users, roles, login, issues JWTs (HS256) via common-lib `JwtService` | auth_db |
 | copilot-service | 8083 | AI copilot, agents (Spring AI); calls other services with Feign | copilot_db |
 | request-service | 8084 | Service requests, approval, simulated execution | request_db |
 | audit-service | 8085 | Audit trail and AI usage: receives events at `POST /internal/audit/events` | audit_db |
@@ -27,7 +27,7 @@ Port 8082 is kept free for `knowledge-service`, to be added later.
 
 | Path | Service |
 | --- | --- |
-| `/api/auth/**`, `/api/users/**` | auth-service |
+| `/api/auth/**` | auth-service |
 | `/api/requests/**`, `/api/approvals/**` | request-service |
 | `/api/audit/**` | audit-service |
 | `/api/copilot/**` | copilot-service |
@@ -39,7 +39,7 @@ Public (no token needed): `/api/auth/**`, `/api/*/ping/**`, `/actuator/health`. 
 - **Discovery:** every service registers with Eureka. The gateway uses `lb://<service-name>` and Feign uses `@FeignClient(name = "<service-name>")`, so nothing hard-codes a host or port.
 - **Sync (Feign):** see `copilot-service/.../client/RequestServiceClient.java`. common-lib forwards the caller's `Authorization` header and `X-Correlation-Id` on every Feign call. Resilience4j provides the fallback when a service is down.
 - **Audit events (REST):** services send an `AuditEvent` (from common-lib) to audit-service with a Feign client: `AuditClient` in request-service and `AuditServiceClient` in copilot-service, calling `POST /internal/audit/events`. If audit-service is down, the fallback logs a warning and the main action still succeeds.
-- **Security:** auth-service publishes its public key at `/api/auth/.well-known/jwks.json`. The gateway and every service validate JWTs against it. Roles come from the `roles` claim (`EMPLOYEE`, `SUPERVISOR`), and `SUPERVISOR` inherits `EMPLOYEE`. Use `@PreAuthorize("hasRole('SUPERVISOR')")` in services.
+- **Security:** JWTs are signed with one shared HS256 secret (`JWT_SECRET`). auth-service creates them with common-lib's `JwtService`; every service validates them through common-lib, and the gateway uses the same secret. Each user has one role, in the `role` claim (`MAKER`, `CHECKER`, `SUPERVISOR`), and `CHECKER` inherits `MAKER` (`SUPERVISOR` inherits nothing). Use `@PreAuthorize("hasRole('SUPERVISOR')")` in services.
 - **Tracing:** the gateway sets `X-Correlation-Id`, and every log line prints it as `[id]`.
 - **Databases:** one Postgres container with one database and login per service (`docker/postgres/init.sql`). Each service owns its schema through Flyway (`src/main/resources/db/migration`).
 
@@ -79,7 +79,7 @@ A Postman collection with tests for all of this is in `postman/bo-copilot.postma
 ## Where to start coding
 | Owner | Next step |
 | --- | --- |
-| Lead | auth-service: `users` table (V2 migration), login endpoint that issues JWTs with the `JwtEncoder` bean (claims: `sub`, `userId`, `roles`) |
+| Lead | auth-service: `users` table (V2 migration), login endpoint that issues JWTs with common-lib's `JwtService` (claims: `sub`, `userId`, `role`) |
 | request-service dev | `ServiceRequest` entity + V2 migration, CRUD for own drafts, state machine |
 | copilot-service dev | Spring AI chat call, then the agents. Add a `knowledge-service` Feign client when it exists |
 | knowledge dev | create `knowledge-service` (port 8082) from request-service as a template, enable `vector` in `knowledge_db` |

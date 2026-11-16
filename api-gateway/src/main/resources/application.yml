@@ -4,11 +4,6 @@ server:
 spring:
   application:
     name: api-gateway
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          jwk-set-uri: ${AUTH_JWKS_URI:http://localhost:8081/api/auth/.well-known/jwks.json}
   cloud:
     gateway:
       server:
@@ -17,7 +12,7 @@ spring:
             - id: auth-service
               uri: lb://auth-service
               predicates:
-                - Path=/api/auth/**,/api/users/**
+                - Path=/api/auth/**
             - id: request-service
               uri: lb://request-service
               predicates:

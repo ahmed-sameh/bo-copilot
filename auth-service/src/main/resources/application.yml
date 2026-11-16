@@ -36,6 +36,3 @@ management:
 logging:
   pattern:
     correlation: "[%X{correlationId:-}] "
-  level:
-    org.flywaydb: DEBUG
-    org.springframework.boot.autoconfigure.flyway: DEBUG

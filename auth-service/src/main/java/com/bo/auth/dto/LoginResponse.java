@@ -1,4 +1,4 @@
-package com.bo.auth.api.dto;
+package com.bo.auth.dto;
 
 public record LoginResponse (
         String accessToken,

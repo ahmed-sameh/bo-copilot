@@ -1,4 +1,4 @@
-package com.bo.auth.api;
+package com.bo.auth.controller;
 
 import com.bo.common.web.CorrelationId;
 import org.slf4j.Logger;

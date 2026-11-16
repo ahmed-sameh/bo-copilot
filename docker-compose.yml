@@ -2,7 +2,8 @@ name: bo-copilot
 
 x-service-env: &service-env
   EUREKA_URL: http://discovery-server:8761/eureka
-  AUTH_JWKS_URI: http://auth-service:8081/api/auth/.well-known/jwks.json
+  # same secret everywhere: auth-service signs JWTs with it, every service + gateway verifies them
+  APP_JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me-bo-copilot-jwt-secret-0123456789}
   DB_HOST: postgres
   DB_PORT: 5432
 

@@ -1,95 +1,62 @@
 package com.bo.auth.service;
 
-import com.bo.auth.api.dto.LoginRequest;
-import com.bo.auth.api.dto.LoginResponse;
-import com.bo.auth.entity.Role;
+import com.bo.auth.dto.LoginRequest;
+import com.bo.auth.dto.LoginResponse;
+import com.bo.auth.dto.RegisterRequest;
 import com.bo.auth.entity.User;
 import com.bo.auth.repository.UserRepository;
+import com.bo.common.security.jwt.JwtService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-
-import com.bo.auth.api.dto.RegisterRequest;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
 
-    private final AuthenticationManager authenticationManager;
+    /** BCrypt hash checked when the username doesn't exist, so that case takes as long as a wrong password. */
+    private static final String DUMMY_HASH = "$2y$10$1IFZCwK9n4N4onNKx1ZYJ.HLz6T307RvXACMkHd0a3fs9OGgc9ue6";
+
     private final UserRepository userRepository;
-    private final JwtEncoder jwtEncoder;
-
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
+    @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
+        User user = userRepository.findByUsername(normalize(request.username())).orElse(null);
+        String hash = user != null ? user.getPasswordHash() : DUMMY_HASH;
 
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.username(),
-                        request.password()
-                )
-        );
-
-        User user = userRepository.findByUsername(authentication.getName())
-                .orElseThrow(() ->
-                        new IllegalStateException("Authenticated user not found")
-                );
-
-        Instant now = Instant.now();
-        long expiresIn = 3600;
-
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("bo-copilot-auth")
-                .issuedAt(now)
-                .expiresAt(now.plus(expiresIn, ChronoUnit.SECONDS))
-                .subject(user.getUsername())
-                .claim("userId", user.getId())
-                .claim("roles", java.util.List.of(user.getRole().name()))
-                .build();
-
-        String token = jwtEncoder.encode(
-                JwtEncoderParameters.from(claims)
-        ).getTokenValue();
-
-        return new LoginResponse(
-                token,
-                "Bearer",
-                expiresIn
-        );
-    }
-
-    public void register(RegisterRequest request) {
-
-        if (userRepository.existsByUsername(request.username())) {
-            throw new IllegalArgumentException(
-                    "Username already exists"
-            );
+        if (!passwordEncoder.matches(request.password(), hash) || user == null || !user.isActive()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
         }
 
-        String hashedPassword = passwordEncoder.encode(
-                request.password()
-        );
+        String token = jwtService.generateToken(user.getUsername(), user.getId(), user.getRole());
+        return new LoginResponse(token, "Bearer", jwtService.getExpirationSeconds());
+    }
 
+    @Transactional
+    public void register(RegisterRequest request) {
         User user = new User();
-
-        user.setUsername(request.username());
+        user.setUsername(normalize(request.username()));
         user.setFullName(request.fullName());
-        user.setPasswordHash(hashedPassword);
+        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        user.setRole(request.role());
 
-        user.setRole(Role.EMPLOYEE);
-        user.setActive(true);
+        try {
+            userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {   // unique constraint on users.username
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+        }
+    }
 
-        userRepository.save(user);
-
+    /** Usernames are case-insensitive: stored and looked up trimmed and lowercased. */
+    private static String normalize(String username) {
+        return username.trim().toLowerCase(Locale.ROOT);
     }
 }

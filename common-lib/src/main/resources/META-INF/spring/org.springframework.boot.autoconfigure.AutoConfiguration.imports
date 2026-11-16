@@ -1,4 +1,2 @@
-com.bo.common.web.WebAutoConfiguration
 com.bo.common.security.jwt.JwtAutoConfiguration
 com.bo.common.security.ResourceServerSecurityAutoConfiguration
-com.bo.common.feign.FeignForwardingAutoConfiguration

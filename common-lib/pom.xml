@@ -9,7 +9,7 @@
         <version>0.0.1-SNAPSHOT</version>
     </parent>
     <artifactId>common-lib</artifactId>
-    <description>Shared config for all servlet services: correlation ID, JWT security, Feign, audit contract</description>
+    <description>Shared security config for all servlet services: JWT creation/validation and resource-server defaults</description>
 
     <dependencies>
         <dependency>
@@ -36,11 +36,6 @@
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-jackson</artifactId>
             <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-openfeign</artifactId>
-            <optional>true</optional>
         </dependency>
     </dependencies>
 </project>

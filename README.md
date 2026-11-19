@@ -80,7 +80,7 @@ A Postman collection with tests for all of this is in `postman/bo-copilot.postma
 | Owner | Next step |
 | --- | --- |
 | Lead | auth-service: `users` table (V2 migration), login endpoint that issues JWTs with common-lib's `JwtService` (claims: `sub`, `userId`, `role`) |
-| request-service dev | `ServiceRequest` entity + V2 migration, CRUD for own drafts, state machine |
+| request-service dev | `ServiceRequestRepository` entity + V2 migration, CRUD for own drafts, state machine |
 | copilot-service dev | Spring AI chat call, then the agents. Add a `knowledge-service` Feign client when it exists |
 | knowledge dev | create `knowledge-service` (port 8082) from request-service as a template, enable `vector` in `knowledge_db` |
 

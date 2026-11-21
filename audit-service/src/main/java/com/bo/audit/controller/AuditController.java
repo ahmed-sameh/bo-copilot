@@ -3,7 +3,9 @@ package com.bo.audit.controller;
 import com.bo.audit.dto.AuditRequest;
 import com.bo.audit.model.Audit;
 import com.bo.audit.repo.AuditRepo;
+import com.bo.audit.service.AuditService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,41 +17,33 @@ import java.util.List;
 @RequestMapping("/api/audit")
 public class AuditController {
 
-    private final AuditRepo repository;
-
-    public AuditController(AuditRepo repository) {
-        this.repository = repository;
-    }
+    @Autowired
+    private AuditService auditService;
 
     @PostMapping
-    public ResponseEntity<Audit> create(@Valid @RequestBody AuditRequest body) {
-        Audit audit = new Audit();
-        audit.setRequestId(body.requestId());
-        audit.setUserName(body.userName());
-        audit.setUserId(body.userId());
-        audit.setAction(body.action());
-        audit.setRequest(body.request());
-        audit.setIssuedTime(body.issuedTime() != null ? body.issuedTime() : Instant.now());
+    public ResponseEntity<String> create(@Valid @RequestBody AuditRequest body) {
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(repository.save(audit));
+        Audit audit =  auditService.create(body);
+
+        if (audit != null) {
+            return ResponseEntity.status(HttpStatus.CREATED).body("Created audit record");
+        }else  {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad request");
+        }
+
+
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Audit> getById(@PathVariable Long id) {
-        return repository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(auditService.findById(id));
+
     }
 
     @GetMapping
     public List<Audit> search(@RequestParam(required = false) String requestId,
-                              @RequestParam(required = false) String userId) {
-        if (requestId != null) {
-            return repository.findByRequestIdOrderByIssuedTimeDesc(requestId);
-        }
-        if (userId != null) {
-            return repository.findByUserIdOrderByIssuedTimeDesc(userId);
-        }
-        return repository.findAll();
+                              @RequestParam(required = false) String userId)
+    {
+        return auditService.search(requestId, userId);
     }
 }

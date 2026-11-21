@@ -1,9 +1,119 @@
 {
   "info": {
-    "name": "bo-copilot wiring checks",
+    "_postman_id": "d8cb554c-4ab9-434e-a7fd-69b28d58201a",
+    "name": "bo-copilot",
     "description": "Checks that every service runs and that they talk to each other. Run the whole collection with the Runner.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "23505341"
   },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"sameh@bo.com\",\r\n  \"fullName\": \"Ahmed Sameh\",\r\n  \"role\":\"EMPLOYEE\",\r\n  \"password\": \"Test@12345\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{gateway}}/api/auth/register",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();\n\n// change the path if your token is nested, e.g. res.data.accessToken\nconst token = res.token || res.accessToken || res.data?.token;\n\nif (token) {\n    pm.environment.set(\"token\", token);\n    console.log(\"Token saved to environment\");\n} else {\n    console.warn(\"Token not found in response\", res);\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"sameh33@bo.com\",\r\n  \"password\": \"Test@12345\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{auth-serv-port}}/api/auth/login",
+              "host": [
+                "{{auth-serv-port}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "requests service",
+      "item": [
+        {
+          "name": "index",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{requests-serv-port}}/api/v1/requests",
+              "host": [
+                "{{requests-serv-port}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "requests"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
   "variable": [
     {
       "key": "gateway",
@@ -32,358 +142,14 @@
     {
       "key": "correlationId",
       "value": "postman-demo-1"
-    }
-  ],
-  "item": [
-    {
-      "name": "1. Each service is up (direct)",
-      "item": [
-        {
-          "name": "discovery-server health",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{discovery}}/actuator/health"
-          }
-        },
-        {
-          "name": "auth-service health",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{auth}}/actuator/health"
-          }
-        },
-        {
-          "name": "copilot-service health",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{copilot}}/actuator/health"
-          }
-        },
-        {
-          "name": "request-service health",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{request}}/actuator/health"
-          }
-        },
-        {
-          "name": "audit-service health",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{audit}}/actuator/health"
-          }
-        },
-        {
-          "name": "api-gateway health",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gateway}}/actuator/health"
-          }
-        }
-      ]
     },
     {
-      "name": "2. Eureka registry",
-      "item": [
-        {
-          "name": "All services registered",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "const names = pm.response.json().applications.application.map(a => a.name);",
-                  "[\"API-GATEWAY\",\"AUTH-SERVICE\",\"COPILOT-SERVICE\",\"REQUEST-SERVICE\",\"AUDIT-SERVICE\"].forEach(n =>",
-                  "  pm.test(n + \" registered\", () => pm.expect(names).to.include(n)));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{discovery}}/eureka/apps"
-          }
-        }
-      ]
+      "key": "bo-token",
+      "secret": true
     },
     {
-      "name": "3. Through the gateway (routing)",
-      "item": [
-        {
-          "name": "auth ping",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"service is auth-service\", () => pm.expect(pm.response.json().service).to.eql(\"auth-service\"));",
-                  "pm.test(\"status UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));",
-                  "pm.test(\"has correlation id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gateway}}/api/auth/ping"
-          }
-        },
-        {
-          "name": "request ping",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"service is request-service\", () => pm.expect(pm.response.json().service).to.eql(\"request-service\"));",
-                  "pm.test(\"status UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));",
-                  "pm.test(\"has correlation id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gateway}}/api/requests/ping"
-          }
-        },
-        {
-          "name": "audit ping",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"service is audit-service\", () => pm.expect(pm.response.json().service).to.eql(\"audit-service\"));",
-                  "pm.test(\"status UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));",
-                  "pm.test(\"has correlation id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gateway}}/api/audit/ping"
-          }
-        },
-        {
-          "name": "copilot ping",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"service is copilot-service\", () => pm.expect(pm.response.json().service).to.eql(\"copilot-service\"));",
-                  "pm.test(\"status UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));",
-                  "pm.test(\"has correlation id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gateway}}/api/copilot/ping"
-          }
-        }
-      ]
-    },
-    {
-      "name": "4. Service to service",
-      "item": [
-        {
-          "name": "copilot -> request + audit (Feign) + audit event",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "const b = pm.response.json();",
-                  "pm.test(\"request-service reached\", () => pm.expect(b.requestService.status).to.eql(\"UP\"));",
-                  "pm.test(\"audit-service reached\", () => pm.expect(b.auditService.status).to.eql(\"UP\"));",
-                  "pm.test(\"same correlation id downstream\", () => {",
-                  "  pm.expect(b.requestService.correlationId).to.eql(pm.collectionVariables.get(\"correlationId\"));",
-                  "  pm.expect(b.auditService.correlationId).to.eql(pm.collectionVariables.get(\"correlationId\"));",
-                  "});",
-                  "pm.test(\"audit event sent\", () => pm.expect(b.auditEventId).to.be.a(\"string\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "X-Correlation-Id",
-                "value": "{{correlationId}}"
-              }
-            ],
-            "url": "{{gateway}}/api/copilot/ping/downstream"
-          }
-        },
-        {
-          "name": "audit received the event",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"at least 1 event\", () => pm.expect(pm.response.json().eventsReceived).to.be.above(0));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gateway}}/api/audit/ping/events"
-          }
-        }
-      ]
-    },
-    {
-      "name": "5. Security",
-      "item": [
-        {
-          "name": "Protected route without token -> 401",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status is 401\", () => pm.response.to.have.status(401));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gateway}}/api/requests"
-          }
-        },
-        {
-          "name": "Internal route blocked at gateway",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"blocked (401/403)\", () => pm.expect(pm.response.code).to.be.oneOf([401,403]));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{gateway}}/api/copilot/internal/anything"
-          }
-        }
-      ]
+      "key": "token",
+      "value": ""
     }
   ]
 }

@@ -456,6 +456,38 @@
 			"name": "5. Security",
 			"item": [
 				{
+					"name": "JWKS public key is reachable",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"has RSA key\", () => pm.expect(pm.response.json().keys[0].kty).to.eql(\"RSA\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/api/auth/.well-known/jwks.json",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								".well-known",
+								"jwks.json"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Protected route without token -> 401",
 					"event": [
 						{
@@ -573,6 +605,51 @@
 								"login"
 							]
 						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "getAllUsers",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "getUserById",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "createUser",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "updateUser",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "deleteUser",
+					"request": {
+						"method": "GET",
+						"header": []
 					},
 					"response": []
 				}

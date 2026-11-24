@@ -1,5 +1,6 @@
 package com.bo.request.dto;
 
+import com.bo.common.enums.RequestStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,12 +20,21 @@ public class ServiceRequestDTO {
 
     private String assignee;
 
-    private String status;
+    private RequestStatus status;
 
     private Instant createdAt;
 
     private Instant updatedAt;
 
     private Instant submittedAt;
+
+    private Number nid;
+
+    // Category-specific [optional fields depending on category]
+    private Number accountNumber;
+
+    private String customerName;
+
+    private Number commercialRegisterNumber;
 
 }

@@ -1,5 +1,7 @@
 package com.bo.request.entity;
 
+import com.bo.common.enums.RequestCategory;
+import com.bo.common.enums.RequestStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,19 +28,21 @@ public class ServiceRequest {
     @Column(name = "id", updatable = false, nullable = false)
     private String id;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "category")
-    private String category;
+    private RequestCategory category;
 
     @Column(name = "assignee")
     private String assignee;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status")
-    private String status;
+    private RequestStatus status;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(nullable = false, columnDefinition = "jsonb")
-    @Builder.Default
-    private Map<String, Object> details = new HashMap<>();
+//    @JdbcTypeCode(SqlTypes.JSON)
+//    @Column(nullable = false, columnDefinition = "jsonb")
+//    @Builder.Default
+//    private Map<String, Object> details = new HashMap<>();
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)
@@ -48,7 +52,7 @@ public class ServiceRequest {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    @Column(name = "submitted_at", nullable = false)
+    @Column(name = "submitted_at", nullable = true)
     private Instant submittedAt;
 
     @Column(name = "notes")

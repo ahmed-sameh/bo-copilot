@@ -3,13 +3,12 @@ package com.bo.request.controller;
 import com.bo.common.util.Constants;
 import com.bo.common.dto.ApiResponse;
 import com.bo.request.dto.ServiceRequestDTO;
+import com.bo.request.entity.ServiceRequest;
 import com.bo.request.service.RequestService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -28,5 +27,15 @@ public class ServiceRequestController {
         List<ServiceRequestDTO> requests = requestService.getAllRequests(assignee, status);
 
         return ResponseEntity.ok(ApiResponse.success(requests, Constants.REQUESTS_FETCHED));
+    }
+
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<ServiceRequestDTO>> createRequest(
+            @RequestBody ServiceRequestDTO requestDTO) {
+        ServiceRequestDTO created = requestService.createRequest(requestDTO);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success(created, Constants.REQUEST_CREATED));
     }
 }

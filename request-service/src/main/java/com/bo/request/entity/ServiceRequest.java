@@ -2,6 +2,7 @@ package com.bo.request.entity;
 
 import com.bo.common.enums.RequestCategory;
 import com.bo.common.enums.RequestStatus;
+import com.bo.request.dto.RequestDetails;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,8 +14,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
 
 @Entity
 @Table(name = "service_requests")
@@ -39,10 +38,9 @@ public class ServiceRequest {
     @Column(name = "status")
     private RequestStatus status;
 
-//    @JdbcTypeCode(SqlTypes.JSON)
-//    @Column(nullable = false, columnDefinition = "jsonb")
-//    @Builder.Default
-//    private Map<String, Object> details = new HashMap<>();
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private RequestDetails details;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false)

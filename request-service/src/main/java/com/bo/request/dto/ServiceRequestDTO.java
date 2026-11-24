@@ -29,13 +29,13 @@ public class ServiceRequestDTO {
 
     private Instant submittedAt;
 
-    private Number nid;
+    private String nid;
 
     // Category-specific [optional fields depending on category]
-    private Number accountNumber;
+    private Long accountNumber;
 
     private String customerName;
 
-    private Number commercialRegisterNumber;
+    private Long commercialRegisterNumber;
 
 }

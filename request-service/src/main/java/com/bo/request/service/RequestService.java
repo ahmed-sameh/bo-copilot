@@ -7,6 +7,7 @@ import com.bo.request.entity.ServiceRequest;
 import com.bo.request.mapper.RequestMapper;
 import com.bo.request.repo.ServiceRequestRepository;
 import com.bo.request.utilities.ServiceRequestValidator;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,13 +36,13 @@ public class RequestService {
     @Transactional
     public ServiceRequestDTO createRequest(ServiceRequestDTO requestDTO) {
 
-        Instant now = Instant.now();
         ServiceRequestValidator.validateRequiredFields(requestDTO);
 
+        Instant now = Instant.now();
+        RequestCategory category = requestDTO.getCategory();
+
         ServiceRequest entity = builder()
-                .category(requestDTO.getCategory() != null
-                        ? RequestCategory.valueOf(requestDTO.getCategory().trim().toUpperCase())
-                        : null)
+                .category(requestDTO.getCategory())
                 .assignee(requestDTO.getAssignee())
                 .status(RequestStatus.DRAFT)
                 .createdAt(now)
@@ -53,13 +54,33 @@ public class RequestService {
 
         return ServiceRequestDTO.builder()
                 .id(saved.getId())
-                .category(saved.getCategory() != null ? saved.getCategory().name() : null)
+                .category(saved.getCategory())
                 .assignee(saved.getAssignee())
+//                .nid(saved.getNid())
+//                .accountNumber(saved.getAccountNumber())
+//                .customerName(saved.getCustomerName())
+//                .commercialRegisterNumber(saved.getCommercialRegisterNumber())
                 .status(saved.getStatus())
                 .createdAt(saved.getCreatedAt())
                 .updatedAt(saved.getUpdatedAt())
                 .submittedAt(saved.getSubmittedAt())
                 .build();
     }
+
+    public ServiceRequestDTO getRequestById(String id) {
+        ServiceRequest entity = requestRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Service request not found with id: " + id));
+
+        return ServiceRequestDTO.builder()
+                .id(entity.getId())
+                .category(entity.getCategory())
+                .assignee(entity.getAssignee())
+                .status(entity.getStatus())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .submittedAt(entity.getSubmittedAt())
+                .build();
+    }
+
 
 }

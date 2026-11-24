@@ -3,7 +3,6 @@ package com.bo.request.controller;
 import com.bo.common.util.Constants;
 import com.bo.common.dto.ApiResponse;
 import com.bo.request.dto.ServiceRequestDTO;
-import com.bo.request.entity.ServiceRequest;
 import com.bo.request.service.RequestService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -38,4 +37,12 @@ public class ServiceRequestController {
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success(created, Constants.REQUEST_CREATED));
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<ServiceRequestDTO>> getRequestById(@PathVariable String id) {
+        ServiceRequestDTO request = requestService.getRequestById(id);
+
+        return ResponseEntity.ok(ApiResponse.success(request, Constants.REQUEST_FETCHED));
+    }
+
 }

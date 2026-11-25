@@ -1,12 +1,12 @@
 package com.bo.request.service;
-
-import com.bo.common.enums.RequestCategory;
 import com.bo.common.enums.RequestStatus;
+import com.bo.request.dto.RequestDetails;
 import com.bo.request.dto.ServiceRequestDTO;
 import com.bo.request.entity.ServiceRequest;
 import com.bo.request.mapper.RequestMapper;
 import com.bo.request.repo.ServiceRequestRepository;
 import com.bo.request.utilities.ServiceRequestValidator;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,14 +35,14 @@ public class RequestService {
     @Transactional
     public ServiceRequestDTO createRequest(ServiceRequestDTO requestDTO) {
 
-        Instant now = Instant.now();
         ServiceRequestValidator.validateRequiredFields(requestDTO);
 
+        Instant now = Instant.now();
+
         ServiceRequest entity = builder()
-                .category(requestDTO.getCategory() != null
-                        ? RequestCategory.valueOf(requestDTO.getCategory().trim().toUpperCase())
-                        : null)
+                .category(requestDTO.getCategory())
                 .assignee(requestDTO.getAssignee())
+                .details(RequestMapper.toDetails(requestDTO))
                 .status(RequestStatus.DRAFT)
                 .createdAt(now)
                 .updatedAt(now)
@@ -50,16 +50,42 @@ public class RequestService {
                 .build();
 
         ServiceRequest saved = requestRepository.save(entity);
+        RequestDetails details = saved.getDetails();
 
         return ServiceRequestDTO.builder()
                 .id(saved.getId())
-                .category(saved.getCategory() != null ? saved.getCategory().name() : null)
+                .category(saved.getCategory())
                 .assignee(saved.getAssignee())
+                .nid(details != null ? details.getNid() : null)
+                .accountNumber(details != null ? details.getAccountNumber() : null)
+                .customerName(details != null ? details.getCustomerName() : null)
+                .commercialRegisterNumber(details != null ? details.getCommercialRegisterNumber() : null)
                 .status(saved.getStatus())
                 .createdAt(saved.getCreatedAt())
                 .updatedAt(saved.getUpdatedAt())
                 .submittedAt(saved.getSubmittedAt())
                 .build();
     }
+
+    public ServiceRequestDTO getRequestById(String id) {
+        ServiceRequest entity = requestRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Service request not found with id: " + id));
+        RequestDetails details = entity.getDetails();
+
+        return ServiceRequestDTO.builder()
+                .id(entity.getId())
+                .category(entity.getCategory())
+                .assignee(entity.getAssignee())
+                .nid(details != null ? details.getNid() : null)
+                .accountNumber(details != null ? details.getAccountNumber() : null)
+                .customerName(details != null ? details.getCustomerName() : null)
+                .commercialRegisterNumber(details != null ? details.getCommercialRegisterNumber() : null)
+                .status(entity.getStatus())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .submittedAt(entity.getSubmittedAt())
+                .build();
+    }
+
 
 }

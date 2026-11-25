@@ -2,6 +2,7 @@ package com.bo.request.controller;
 
 import com.bo.common.util.Constants;
 import com.bo.common.dto.ApiResponse;
+import com.bo.common.enums.RequestStatus;
 import com.bo.common.security.jwt.JwtUser;
 import com.bo.request.dto.RequestBodyDTO;
 import com.bo.request.dto.ServiceRequestDTO;
@@ -23,11 +24,10 @@ public class ServiceRequestController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<ServiceRequestDTO>>> getAllRequests(
-            @RequestParam(required = false) String assignee,
-            @RequestParam(required = false) String status
+            @RequestParam(required = false) RequestStatus status,
+            @AuthenticationPrincipal JwtUser user
     ) {
-        List<ServiceRequestDTO> requests = requestService.getAllRequests(assignee, status);
-
+        List<ServiceRequestDTO> requests = requestService.getAllRequests(user.username(), status);
         return ResponseEntity.ok(ApiResponse.success(requests, Constants.REQUESTS_FETCHED));
     }
 

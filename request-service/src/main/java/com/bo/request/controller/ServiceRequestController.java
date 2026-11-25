@@ -10,6 +10,7 @@ import com.bo.request.service.RequestService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,6 +45,7 @@ public class ServiceRequestController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('CHECKER')")
     public ResponseEntity<ApiResponse<ServiceRequestDTO>> updateRequest(
             @PathVariable String id,
             @RequestBody RequestBodyDTO requestDTO
@@ -55,6 +57,7 @@ public class ServiceRequestController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('CHECKER')")
     public ResponseEntity<ApiResponse<ServiceRequestDTO>> getRequestById(@PathVariable String id) {
         ServiceRequestDTO request = requestService.getRequestById(id);
 

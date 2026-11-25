@@ -1,5 +1,6 @@
 package com.bo.request.mapper;
 
+import com.bo.request.dto.RequestBodyDTO;
 import com.bo.request.dto.RequestDetails;
 import com.bo.request.dto.ServiceRequestDTO;
 import com.bo.request.entity.ServiceRequest;
@@ -26,7 +27,7 @@ public class RequestMapper {
                 .build();
     }
 
-    public static RequestDetails toDetails(ServiceRequestDTO dto) {
+    public static RequestDetails toDetails(RequestBodyDTO dto) {
             if (dto == null) {
                 return null;
             }

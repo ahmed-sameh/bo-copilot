@@ -1,6 +1,6 @@
 package com.bo.request.utilities;
 
-import com.bo.request.dto.ServiceRequestDTO;
+import com.bo.request.dto.RequestBodyDTO;
 import com.bo.request.exception.BadRequestException;
 
 public final class ServiceRequestValidator {
@@ -8,7 +8,7 @@ public final class ServiceRequestValidator {
     private ServiceRequestValidator() {
     }
 
-    public static void validateRequiredFields(ServiceRequestDTO dto) {
+    public static void validateRequiredFields(RequestBodyDTO dto) {
         if (dto == null) {
             throw BadRequestException.invalid("body", "NULL_BODY", "Request body must not be null");
         }

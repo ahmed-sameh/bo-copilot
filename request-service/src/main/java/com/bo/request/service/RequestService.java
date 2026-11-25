@@ -8,7 +8,6 @@ import com.bo.request.exception.RequestNotFoundException;
 import com.bo.request.mapper.RequestMapper;
 import com.bo.request.repo.ServiceRequestRepository;
 import com.bo.request.utilities.ServiceRequestValidator;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,8 +25,8 @@ public class RequestService {
     private final ServiceRequestRepository requestRepository;
 
 
-    public List<ServiceRequestDTO> getAllRequests(String assignee, String status) {
-        List<ServiceRequest> requests = requestRepository.findAllByStatusAndAssignee(status, assignee);
+    public List<ServiceRequestDTO> getAllRequests(String assignee, RequestStatus status) {
+        List<ServiceRequest> requests = requestRepository.findAllByFilters(status, assignee);
         return requests
                 .stream()
                 .map(RequestMapper::toDTO)
@@ -75,30 +74,28 @@ public class RequestService {
 
         request.setCategory(requestDTO.getCategory());
         request.setDetails(RequestMapper.toDetails(requestDTO));
-        request.setStatus(requestDTO.getStatus());
         request.setUpdatedAt(Instant.now());
 
         ServiceRequest saved = requestRepository.save(request);
         RequestDetails details = saved.getDetails();
-
         return ServiceRequestDTO.builder()
-                .id(saved.getId())
+                .id(request.getId())
                 .category(saved.getCategory())
                 .assignee(saved.getAssignee())
                 .nid(details != null ? details.getNid() : null)
                 .accountNumber(details != null ? details.getAccountNumber() : null)
                 .customerName(details != null ? details.getCustomerName() : null)
                 .commercialRegisterNumber(details != null ? details.getCommercialRegisterNumber() : null)
-                .status(saved.getStatus())
-                .createdAt(saved.getCreatedAt())
-                .updatedAt(saved.getUpdatedAt())
-                .submittedAt(saved.getSubmittedAt())
+                .status(request.getStatus())
+                .createdAt(request.getCreatedAt())
+                .updatedAt(request.getUpdatedAt())
+                .submittedAt(request.getSubmittedAt())
                 .build();
     }
 
     public ServiceRequestDTO getRequestById(String id) {
         ServiceRequest entity = requestRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Service request not found with id: " + id));
+                .orElseThrow(() -> new RequestNotFoundException(id));
         RequestDetails details = entity.getDetails();
 
         return ServiceRequestDTO.builder()

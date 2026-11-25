@@ -4,6 +4,7 @@ import com.bo.auth.dto.CreateUserRequest;
 import com.bo.auth.dto.UpdateUserRequest;
 import com.bo.auth.dto.UserResponse;
 import com.bo.auth.service.UserService;
+import com.bo.common.security.Role;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -21,9 +22,12 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public ResponseEntity<List<UserResponse>> getAllUsers() {
+    public ResponseEntity<List<UserResponse>> getAllUsers(
+            @RequestParam(required = false) Role role,
+            @RequestParam(required = false) Boolean active
+    ) {
 
-        List<UserResponse> users = userService.getAllUsers();
+        List<UserResponse> users = userService.getAllUsers(role, active);
 
         return ResponseEntity.ok(users);
     }

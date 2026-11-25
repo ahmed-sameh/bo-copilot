@@ -5,6 +5,7 @@ import com.bo.auth.dto.UpdateUserRequest;
 import com.bo.auth.dto.UserResponse;
 import com.bo.auth.entity.User;
 import com.bo.auth.repository.UserRepository;
+import com.bo.common.security.Role;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,9 +26,9 @@ public class UserService {
 
     // GET ALL USERS
     @Transactional(readOnly = true)
-    public List<UserResponse> getAllUsers() {
+    public List<UserResponse> getAllUsers(Role role, Boolean active) {
 
-        return userRepository.findAll()
+        return userRepository.findAllByFilters(role, active)
                 .stream()
                 .map(this::toResponse)
                 .toList();

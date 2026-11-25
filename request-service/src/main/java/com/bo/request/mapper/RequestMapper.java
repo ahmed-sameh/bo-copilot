@@ -15,6 +15,7 @@ public class RequestMapper {
         return ServiceRequestDTO.builder()
                 .id(request.getId())
                 .category(request.getCategory() != null ? request.getCategory() : null)
+                .createdBy(request.getCreatedBy())
                 .assignee(request.getAssignee())
                 .accountNumber(details != null ? details.getAccountNumber() : null)
                 .nid(details != null ? details.getNid() : null)

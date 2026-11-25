@@ -1,7 +1,6 @@
 package com.bo.request.service;
 import com.bo.common.enums.RequestStatus;
 import com.bo.request.dto.RequestBodyDTO;
-import com.bo.request.dto.RequestDetails;
 import com.bo.request.dto.ServiceRequestDTO;
 import com.bo.request.entity.ServiceRequest;
 import com.bo.request.exception.RequestNotFoundException;
@@ -23,16 +22,22 @@ import static com.bo.request.entity.ServiceRequest.*;
 @RequiredArgsConstructor
 public class RequestService {
     private final ServiceRequestRepository requestRepository;
+    private final CheckerAssignmentService checkerAssignmentService;
 
 
-    public List<ServiceRequestDTO> getAllRequests(String assignee, RequestStatus status) {
-        List<ServiceRequest> requests = requestRepository.findAllByFilters(status, assignee);
+    public List<ServiceRequestDTO> getAllRequests(String username, RequestStatus status) {
+        List<ServiceRequest> requests = requestRepository.findAllByFilters(status, username);
         return requests
                 .stream()
                 .map(RequestMapper::toDTO)
                 .toList();
     }
 
+    /**
+     * Creates the request as DRAFT and hands it to the next CHECKER by round robin, which moves it
+     * to PENDING_APPROVAL. With no checker available it stays DRAFT and unassigned, and
+     * PendingAssignmentJob assigns it later.
+     */
     @Transactional
     public ServiceRequestDTO createRequest(RequestBodyDTO requestDTO, String username) {
 
@@ -41,7 +46,8 @@ public class RequestService {
 
         ServiceRequest entity = builder()
                 .category(requestDTO.getCategory())
-                .assignee(username)
+                .createdBy(username)
+                .assignee(null)
                 .details(RequestMapper.toDetails(requestDTO))
                 .status(RequestStatus.DRAFT)
                 .createdAt(now)
@@ -49,22 +55,13 @@ public class RequestService {
                 .submittedAt(null)
                 .build();
 
-        ServiceRequest saved = requestRepository.save(entity);
-        RequestDetails details = saved.getDetails();
+        // network call first, so the round-robin lock taken by assign() is held only briefly
+        List<String> checkers = checkerAssignmentService.fetchActiveCheckers();
+        if (!checkerAssignmentService.assign(entity, checkers)) {
+            log.info("No checker available for new request by {}, saved as unassigned DRAFT", username);
+        }
 
-        return ServiceRequestDTO.builder()
-                .id(saved.getId())
-                .category(saved.getCategory())
-                .assignee(saved.getAssignee())
-                .nid(details != null ? details.getNid() : null)
-                .accountNumber(details != null ? details.getAccountNumber() : null)
-                .customerName(details != null ? details.getCustomerName() : null)
-                .commercialRegisterNumber(details != null ? details.getCommercialRegisterNumber() : null)
-                .status(saved.getStatus())
-                .createdAt(saved.getCreatedAt())
-                .updatedAt(saved.getUpdatedAt())
-                .submittedAt(null)
-                .build();
+        return RequestMapper.toDTO(requestRepository.save(entity));
     }
 
     @Transactional
@@ -76,41 +73,13 @@ public class RequestService {
         request.setDetails(RequestMapper.toDetails(requestDTO));
         request.setUpdatedAt(Instant.now());
 
-        ServiceRequest saved = requestRepository.save(request);
-        RequestDetails details = saved.getDetails();
-        return ServiceRequestDTO.builder()
-                .id(request.getId())
-                .category(saved.getCategory())
-                .assignee(saved.getAssignee())
-                .nid(details != null ? details.getNid() : null)
-                .accountNumber(details != null ? details.getAccountNumber() : null)
-                .customerName(details != null ? details.getCustomerName() : null)
-                .commercialRegisterNumber(details != null ? details.getCommercialRegisterNumber() : null)
-                .status(request.getStatus())
-                .createdAt(request.getCreatedAt())
-                .updatedAt(request.getUpdatedAt())
-                .submittedAt(request.getSubmittedAt())
-                .build();
+        return RequestMapper.toDTO(requestRepository.save(request));
     }
 
     public ServiceRequestDTO getRequestById(String id) {
         ServiceRequest entity = requestRepository.findById(id)
                 .orElseThrow(() -> new RequestNotFoundException(id));
-        RequestDetails details = entity.getDetails();
-
-        return ServiceRequestDTO.builder()
-                .id(entity.getId())
-                .category(entity.getCategory())
-                .assignee(entity.getAssignee())
-                .nid(details != null ? details.getNid() : null)
-                .accountNumber(details != null ? details.getAccountNumber() : null)
-                .customerName(details != null ? details.getCustomerName() : null)
-                .commercialRegisterNumber(details != null ? details.getCommercialRegisterNumber() : null)
-                .status(entity.getStatus())
-                .createdAt(entity.getCreatedAt())
-                .updatedAt(entity.getUpdatedAt())
-                .submittedAt(entity.getSubmittedAt())
-                .build();
+        return RequestMapper.toDTO(entity);
     }
 
 

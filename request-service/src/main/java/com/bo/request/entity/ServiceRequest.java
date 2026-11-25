@@ -31,6 +31,11 @@ public class ServiceRequest {
     @Column(name = "category")
     private RequestCategory category;
 
+    /** username of the MAKER who created the request */
+    @Column(name = "created_by")
+    private String createdBy;
+
+    /** username of the CHECKER assigned by round robin; null while waiting for one */
     @Column(name = "assignee")
     private String assignee;
 

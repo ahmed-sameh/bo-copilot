@@ -19,6 +19,8 @@ public class ServiceRequestDTO {
 
     private RequestCategory category;
 
+    private String createdBy;
+
     private String assignee;
 
     private RequestStatus status;

@@ -12,23 +12,23 @@ public final class ServiceRequestValidator {
         if (dto == null) {
             throw BadRequestException.invalid("body", "NULL_BODY", "Request body must not be null");
         }
-        if (dto.getCategory() == null || dto.getCategory().isBlank()) {
+        if (dto.getCategory() == null) {
             throw BadRequestException.missing("category");
         }
 
-        // Required for all categories
-        requirePositiveNumber(dto.getNid(), "nid");
+        requireNonBlank(dto.getNid(), "nid");
+        if (!dto.getNid().trim().matches("\\d{14}")) {
+            throw BadRequestException.invalid("nid", "INVALID_FORMAT", "nid must be exactly 14 digits");
+        }
 
-        String category = dto.getCategory().trim().toUpperCase();
-
-        switch (category) {
-            case "CARD_SERVICE_INQUIRY" -> {
+        switch (dto.getCategory()) {
+            case CARD_SERVICE_INQUIRY -> {
                 requirePositiveNumber(dto.getAccountNumber(), "accountNumber");
             }
-            case "ACCOUNT_SERVICE_INQUIRY" -> {
+            case ACCOUNT_SERVICE_INQUIRY -> {
                 requireNonBlank(dto.getCustomerName(), "customerName");
             }
-            case "LOAN_SERVICE_INQUIRY" -> {
+            case LOAN_SERVICE_INQUIRY -> {
                 requirePositiveNumber(dto.getAccountNumber(), "accountNumber");
                 requirePositiveNumber(dto.getCommercialRegisterNumber(), "commercialRegisterNumber");
             }

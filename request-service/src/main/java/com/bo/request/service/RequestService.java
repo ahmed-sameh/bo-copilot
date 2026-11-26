@@ -72,6 +72,7 @@ public class RequestService {
         request.setCategory(requestDTO.getCategory());
         request.setDetails(RequestMapper.toDetails(requestDTO));
         request.setUpdatedAt(Instant.now());
+        request.setStatus(requestDTO.getStatus());
 
         return RequestMapper.toDTO(requestRepository.save(request));
     }

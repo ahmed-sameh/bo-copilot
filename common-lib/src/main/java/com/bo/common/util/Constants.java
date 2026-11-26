@@ -2,7 +2,7 @@ package com.bo.common.util;
 
 public final class Constants {
 
-    public static final String API_BASE_PATH = "/api/v1";
+    public static final String API_BASE_PATH = "/api";
 
 
     public static final String REQUEST_CREATED = "Request created successfully";

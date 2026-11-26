@@ -20,6 +20,7 @@ public class AuthSecurityConfig {
                         .requestMatchers("/internal/**").denyAll()
                         .requestMatchers(ResourceServerSecurityAutoConfiguration.PUBLIC_PATHS).permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+                        .requestMatchers("/api/users", "/api/users/**").hasRole("SUPERVISOR")
                         .anyRequest().authenticated());
         return http.build();
     }

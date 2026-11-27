@@ -33,7 +33,9 @@ public class AuditService {
         audit.setRequest(body.request());
         audit.setIssuedTime(body.issuedTime() != null ? body.issuedTime() : Instant.now());
 
-        return audit;
+
+
+        return repository.save(audit);
     }
 
 

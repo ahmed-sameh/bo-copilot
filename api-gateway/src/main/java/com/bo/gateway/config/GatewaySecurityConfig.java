@@ -93,6 +93,7 @@ public class GatewaySecurityConfig {
             var authentication = new UsernamePasswordAuthenticationToken(claims.getSubject(), null, authorities);
             return chain.filter(exchange)
                     .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));
+
         };
     }
 }

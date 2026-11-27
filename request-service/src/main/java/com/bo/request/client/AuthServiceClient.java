@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-@FeignClient(name = "auth-service", configuration = AuthServiceFeignConfig.class)
+@FeignClient(name = "auth-service", configuration = AuthTokenFeignConfig.class)
 public interface AuthServiceClient {
 
     /** Users with the given role and active flag, sorted by username. */

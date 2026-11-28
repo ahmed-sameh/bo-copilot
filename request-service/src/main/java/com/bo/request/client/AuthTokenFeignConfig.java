@@ -21,6 +21,6 @@ public class AuthTokenFeignConfig {
     @Bean
     public RequestInterceptor serviceTokenInterceptor(JwtService jwtService) {
         return template -> template.header(HttpHeaders.AUTHORIZATION,
-                "Bearer " + jwtService.generateToken(SERVICE_SUBJECT, null, Role.MAKER));
+                "Bearer " + jwtService.generateServiceToken(SERVICE_SUBJECT, JwtService.SCOPE_AUDIT_WRITE));
     }
 }

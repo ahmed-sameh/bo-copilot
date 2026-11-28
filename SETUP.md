@@ -11,7 +11,7 @@ Follow these steps in order to run every service on your machine.
 ```bash
 git clone <your-repo-url> bo-copilot
 cd bo-copilot
-cp .env.example .env        # optional: add OPENAI_API_KEY later
+cp .env.example .env        # optional: choose OLLAMA_CHAT_MODEL (default qwen3:14b)
 ```
 
 ## 2. Start everything

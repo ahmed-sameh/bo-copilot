@@ -3,7 +3,7 @@
 # Try it:     ollama run bo-copilot "SOURCES: <source id=\"1\">Damaged card fee is EGP 50.</source> QUESTION: damaged card fee?"
 # Use it:     in copilot-service set OLLAMA_CHAT_MODEL=bo-copilot
 
-FROM qwen3:14b
+FROM qwen3.5:4b
 
 # Low temperature = consistent, less "creative" answers. Bigger context = room for 5 source chunks.
 PARAMETER temperature 0.1

@@ -24,7 +24,7 @@ Java 21 · Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · Spring AI 1.1.8 · Pos
 
 The AI services use the **Ollama Mac app** (not a container), so the model runs fast on the Mac GPU. Install it from https://ollama.com, keep it running, then once:
 ```bash
-ollama pull qwen3:14b            # chat model (needs ~10 GB free RAM; qwen3:8b is faster)
+ollama pull qwen3.5:4b           # chat model (small and fast)
 ollama pull nomic-embed-text     # embedding model for search
 ollama list                      # both names must appear exactly like this
 ollama create bo-copilot -f ai-feature/training/Modelfile   # optional custom model, then set OLLAMA_CHAT_MODEL=bo-copilot in .env
@@ -54,7 +54,7 @@ Public (no token needed): `/api/auth/**`, `/api/*/ping/**`, `/actuator/health`. 
 
 ## Run everything with Docker (recommended)
 ```bash
-cp .env.example .env          # optional: choose OLLAMA_CHAT_MODEL (default qwen3:14b)
+cp .env.example .env          # optional: choose OLLAMA_CHAT_MODEL (default qwen3.5:4b)
 docker compose up --build     # first build downloads Maven deps, so it takes a few minutes
 ```
 

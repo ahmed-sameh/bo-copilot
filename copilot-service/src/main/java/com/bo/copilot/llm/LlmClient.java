@@ -6,12 +6,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.stereotype.Component;
 
 /**
  * The only class that talks to the model (Ollama through Spring AI's ChatClient).
  * - records token usage in the RunContext
- * - removes the <think>...</think> block that qwen3 / deepseek-r1 print before the answer
+ * - turns "thinking" off: qwen3 / qwen3.5 otherwise think for minutes before answering
+ * - removes any <think>...</think> block that is still printed before the answer
  */
 @Slf4j
 @Component
@@ -29,7 +31,8 @@ public class LlmClient {
     public String chat(String systemPrompt, String userPrompt, RunContext ctx) {
         ChatResponse response = chatClient.prompt()
                 .system(systemPrompt)
-                .user(userPrompt + "\n/no_think")      // qwen3: skip the long "thinking" part (faster)
+                .user(userPrompt)
+                .options(OllamaChatOptions.builder().disableThinking().build())   // sends "think": false to Ollama
                 .call()
                 .chatResponse();
 

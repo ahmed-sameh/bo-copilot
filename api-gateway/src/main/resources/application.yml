@@ -16,7 +16,7 @@ spring:
             - id: request-service
               uri: lb://request-service
               predicates:
-                - Path=/api/requests/**,/api/approvals/**
+                - Path=/api/requests/**,/api/approvals/**,/api/audit-log/**
             - id: audit-service
               uri: lb://audit-service
               predicates:

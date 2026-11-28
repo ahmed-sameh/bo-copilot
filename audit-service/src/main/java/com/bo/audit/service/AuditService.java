@@ -5,7 +5,10 @@ import com.bo.audit.model.Audit;
 import com.bo.common.dto.AuditRequest;
 import com.bo.audit.exception.AuditNotFoundException;
 import com.bo.audit.repo.AuditRepo;
+import com.bo.common.dto.AuditResponse;
+import com.bo.common.enums.AuditActionType;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,24 +38,50 @@ public class AuditService {
 
 
     @Transactional(readOnly = true)
-    public Audit findById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new AuditNotFoundException(id));
+    public AuditResponse findById(Long id) {
+        Audit audit = repository.findById(id).orElseThrow(() -> new AuditNotFoundException(id));
+
+        AuditResponse auditResponse = new AuditResponse();
+        auditResponse.setAction(audit.getAction());
+        auditResponse.setIssuedTime(audit.getIssuedTime());
+        auditResponse.setId(audit.getId());
+        auditResponse.setRequestId(audit.getRequestId());
+        auditResponse.setUserId(audit.getUserId());
+        auditResponse.setUserName(audit.getUserName());
+
+        return auditResponse;
     }
 
 
     @Transactional(readOnly = true)
-    public List<Audit> search(String requestId, String userId) {
+    public List<AuditResponse> search(String requestId, String userId) {
+        List<Audit> auditList;
+
         if (requestId != null && !requestId.isBlank()) {
-            return repository.findByRequestIdOrderByIssuedTimeDesc(requestId);
+            auditList = repository.findByRequestIdOrderByIssuedTimeDesc(requestId);
+        } else if (userId != null && !userId.isBlank()) {
+            auditList = repository.findByUserIdOrderByIssuedTimeDesc(userId);
+        } else {
+            auditList = repository.findAll(Sort.by(Sort.Direction.DESC, "issuedTime"));
         }
-        if (userId != null && !userId.isBlank()) {
-            return repository.findByUserIdOrderByIssuedTimeDesc(userId);
-        }
-        return repository.findAll();
+
+        return auditList.stream()
+                .map(this::toResponse)
+                .toList();
     }
 
 
+
+    private AuditResponse toResponse(Audit audit) {
+        AuditResponse response = new AuditResponse();
+        response.setId(audit.getId());
+        response.setRequestId(audit.getRequestId());
+        response.setUserId(audit.getUserId());
+        response.setUserName(audit.getUserName());
+        response.setAction(audit.getAction());
+        response.setIssuedTime(audit.getIssuedTime());
+        return response;
+    }
 
 
 }

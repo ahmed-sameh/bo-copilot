@@ -2,6 +2,8 @@ package com.bo.request.repo;
 
 import com.bo.common.enums.RequestStatus;
 import com.bo.request.entity.ServiceRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -20,8 +22,9 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequest, 
               AND (:username IS NULL OR r.createdBy = :username OR r.assignee = :username)
             ORDER BY r.createdAt DESC
             """)
-    List<ServiceRequest> findAllByFilters(@Param("status") RequestStatus status,
-                                          @Param("username") String username);
+    Page<ServiceRequest> findAllByFilters(@Param("status") RequestStatus status,
+                                          @Param("username") String username,
+                                          Pageable pageable);
 
     /**
      * Moves every request in {@code from} to {@code to} in one UPDATE. A bulk update skips

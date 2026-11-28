@@ -12,6 +12,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+
 import java.util.List;
 
 @RestController
@@ -22,14 +26,15 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public ResponseEntity<List<UserResponse>> getAllUsers(
+    public ResponseEntity<Page<UserResponse>> getAllUsers(
             @RequestParam(required = false) Role role,
-            @RequestParam(required = false) Boolean active
+            @RequestParam(required = false) Boolean active,
+            @PageableDefault(page = 0, size = 10)
+            Pageable pageable
     ) {
-
-        List<UserResponse> users = userService.getAllUsers(role, active);
-
-        return ResponseEntity.ok(users);
+        return ResponseEntity.ok(
+                userService.getAllUsers(role, active, pageable)
+        );
     }
 
     @GetMapping("/{id}")

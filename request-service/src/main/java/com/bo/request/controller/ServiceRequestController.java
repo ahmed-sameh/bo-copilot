@@ -8,6 +8,9 @@ import com.bo.request.dto.RequestBodyDTO;
 import com.bo.request.dto.ServiceRequestDTO;
 import com.bo.request.service.RequestService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -23,11 +26,11 @@ public class ServiceRequestController {
     private final RequestService requestService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<ServiceRequestDTO>>> getAllRequests(
+    public ResponseEntity<ApiResponse<Page<ServiceRequestDTO>>> getAllRequests(
             @RequestParam(required = false) RequestStatus status,
-            @AuthenticationPrincipal JwtUser user
-    ) {
-        List<ServiceRequestDTO> requests = requestService.getAllRequests(user.username(), status);
+            @AuthenticationPrincipal JwtUser user,
+            @PageableDefault(page = 0, size = 10) Pageable pageable) {
+        Page<ServiceRequestDTO> requests = requestService.getAllRequests(user.username(), status, pageable);
         return ResponseEntity.ok(ApiResponse.success(requests, Constants.REQUESTS_FETCHED));
     }
 

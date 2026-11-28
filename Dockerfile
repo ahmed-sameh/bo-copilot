@@ -10,6 +10,7 @@ COPY auth-service/pom.xml auth-service/
 COPY request-service/pom.xml request-service/
 COPY audit-service/pom.xml audit-service/
 COPY copilot-service/pom.xml copilot-service/
+COPY knowledge-service/pom.xml knowledge-service/
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q dependency:go-offline -DskipTests || true
 COPY . .
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q package -DskipTests

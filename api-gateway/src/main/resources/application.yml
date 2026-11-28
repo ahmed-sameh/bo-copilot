@@ -25,11 +25,10 @@ spring:
               uri: lb://copilot-service
               predicates:
                 - Path=/api/copilot/**
-            # knowledge-service will be added here later:
-            # - id: knowledge-service
-            #   uri: lb://knowledge-service
-            #   predicates:
-            #     - Path=/api/documents/**
+            - id: knowledge-service
+              uri: lb://knowledge-service
+              predicates:
+                - Path=/api/documents/**
 
 eureka:
   client:

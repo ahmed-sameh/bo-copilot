@@ -2,6 +2,8 @@ package com.bo.auth.repository;
 
 import com.bo.auth.entity.User;
 import com.bo.common.security.Role;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,5 +25,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
               AND (:active IS NULL OR u.active = :active)
             ORDER BY u.username ASC
             """)
-    List<User> findAllByFilters(@Param("role") Role role, @Param("active") Boolean active);
+    Page<User> findAllByFilters(@Param("role") Role role, @Param("active") Boolean active, Pageable pageable);
 }
+
+

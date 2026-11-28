@@ -13,6 +13,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -28,12 +30,14 @@ public class RequestService {
     private final CheckerAssignmentService checkerAssignmentService;
     private final ApplicationEventPublisher eventPublisher;
 
-    public List<ServiceRequestDTO> getAllRequests(String username, RequestStatus status) {
-        List<ServiceRequest> requests = requestRepository.findAllByFilters(status, username);
-        return requests
-                .stream()
-                .map(RequestMapper::toDTO)
-                .toList();
+    public Page<ServiceRequestDTO> getAllRequests(
+            String username,
+            RequestStatus status,
+            Pageable pageable
+    ) {
+        return requestRepository
+                .findAllByFilters(status, username, pageable)
+                .map(RequestMapper::toDTO);
     }
 
     /**

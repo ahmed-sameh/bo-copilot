@@ -1,16 +1,15 @@
 package com.bo.audit.controller;
 
-import com.bo.audit.dto.AuditRequest;
 import com.bo.audit.model.Audit;
-import com.bo.audit.repo.AuditRepo;
+import com.bo.common.dto.AuditRequest;
 import com.bo.audit.service.AuditService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.Instant;
 import java.util.List;
 
 @RestController
@@ -21,6 +20,7 @@ public class AuditController {
     private AuditService auditService;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('SCOPE_audit:write')")
     public ResponseEntity<String> create(@Valid @RequestBody AuditRequest body) {
 
 

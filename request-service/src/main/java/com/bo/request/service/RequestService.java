@@ -1,6 +1,8 @@
 package com.bo.request.service;
 import com.bo.common.enums.RequestStatus;
+import com.bo.common.enums.AuditActionType;
 import com.bo.request.dto.RequestBodyDTO;
+import com.bo.request.dto.RequestCreatedEvent;
 import com.bo.request.dto.ServiceRequestDTO;
 import com.bo.request.entity.ServiceRequest;
 import com.bo.request.exception.RequestNotFoundException;
@@ -10,6 +12,7 @@ import com.bo.request.utilities.ServiceRequestValidator;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,7 +28,7 @@ import static com.bo.request.entity.ServiceRequest.*;
 public class RequestService {
     private final ServiceRequestRepository requestRepository;
     private final CheckerAssignmentService checkerAssignmentService;
-
+    private final ApplicationEventPublisher eventPublisher;
 
     public Page<ServiceRequestDTO> getAllRequests(
             String username,
@@ -65,7 +68,17 @@ public class RequestService {
             log.info("No checker available for new request by {}, saved as unassigned DRAFT", username);
         }
 
-        return RequestMapper.toDTO(requestRepository.save(entity));
+        ServiceRequest saved = requestRepository.save(entity);
+
+        eventPublisher.publishEvent(new RequestCreatedEvent(
+                saved.getId(),
+                saved.getStatus(),
+                saved.getUpdatedAt(),
+                saved.getCreatedBy(),
+                AuditActionType.REQUEST_CREATED
+        ));
+
+        return RequestMapper.toDTO(saved);
     }
 
     @Transactional
@@ -78,7 +91,17 @@ public class RequestService {
         request.setUpdatedAt(Instant.now());
         request.setStatus(requestDTO.getStatus());
 
-        return RequestMapper.toDTO(requestRepository.save(request));
+        ServiceRequest saved = requestRepository.save(request);
+        AuditActionType actionTaken = AuditActionType.fromStatusOnUpdate(saved.getStatus());
+        eventPublisher.publishEvent(new RequestCreatedEvent(
+                saved.getId(),
+                saved.getStatus(),
+                saved.getUpdatedAt(),
+                saved.getCreatedBy(),
+                actionTaken
+        ));
+
+        return RequestMapper.toDTO(saved);
     }
 
     public ServiceRequestDTO getRequestById(String id) {

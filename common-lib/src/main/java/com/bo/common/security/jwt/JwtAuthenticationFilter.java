@@ -1,5 +1,7 @@
 package com.bo.common.security.jwt;
 
+import com.bo.common.security.Role;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -9,11 +11,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -40,9 +44,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header != null && header.startsWith(BEARER)) {
             try {
-                JwtUser user = jwtService.parseUser(header.substring(BEARER.length()).trim());
-                var authorities = List.of(new SimpleGrantedAuthority(user.role().authority()));
-                var authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
+                String token = header.substring(BEARER.length()).trim();
+                Claims claims = jwtService.decode(token);
+                List<GrantedAuthority> authorities = new ArrayList<>();
+
+                String role = claims.get(JwtService.CLAIM_ROLE, String.class);
+                Object principal;
+                if (role != null) {
+                    Role parsedRole = Role.valueOf(role);
+                    principal = jwtService.parseUser(token);
+                    authorities.add(new SimpleGrantedAuthority("ROLE_" + parsedRole.name()));
+                } else {
+                    principal = claims.getSubject();
+                }
+
+                String scope = claims.get(JwtService.CLAIM_SCOPE, String.class);
+                if (scope != null && !scope.isBlank()) {
+                    for (String s : scope.trim().split("\\s+")) {
+                        authorities.add(new SimpleGrantedAuthority("SCOPE_" + s));
+                    }
+                }
+                var authentication = new UsernamePasswordAuthenticationToken(principal, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             } catch (JwtException | IllegalArgumentException e) {
                 log.debug("Rejected JWT: {}", e.getMessage());

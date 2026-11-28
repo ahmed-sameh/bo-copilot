@@ -1,7 +1,9 @@
 package com.bo.audit.model;
 
+import com.bo.common.enums.AuditActionType;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.*;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import lombok.Data;
@@ -11,6 +13,7 @@ import java.time.Instant;
 @Entity
 @Data
 @Table(name = "audit_log")
+@NoArgsConstructor
 public class Audit {
 
     @Id
@@ -26,8 +29,9 @@ public class Audit {
     @Column(name = "user_id", nullable = false)
     private String userId;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String action;
+    private AuditActionType action;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
@@ -36,5 +40,15 @@ public class Audit {
     @Column(name = "issued_time", nullable = false)
     private Instant issuedTime;
 
-    // getters and setters
+    public Audit(String requestId,
+                 String userName,
+                 String userId,
+                 AuditActionType action,
+                 Instant issuedTime) {
+        this.requestId = requestId;
+        this.userName = userName;
+        this.userId = userId;
+        this.action = action;
+        this.issuedTime = issuedTime;
+    }
 }

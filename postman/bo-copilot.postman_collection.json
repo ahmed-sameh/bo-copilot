@@ -394,7 +394,7 @@
     },
     {
       "name": "copilot service",
-      "description": "AI copilot (copilot-service, port 8083) through the gateway. Needs Ollama running with qwen3:14b and nomic-embed-text. Calls can take 10-60 seconds on a local model.",
+      "description": "AI copilot (copilot-service, port 8083) through the gateway. Needs Ollama running with qwen3.5:4b and nomic-embed-text. Calls can take 10-60 seconds on a local model.",
       "item": [
         {
           "name": "ask (simple RAG)",

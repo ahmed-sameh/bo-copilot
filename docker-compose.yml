@@ -109,7 +109,7 @@ services:
       DB_USER: copilot_user
       DB_PASSWORD: copilot_pass
       OLLAMA_URL: http://host.docker.internal:11434     # Ollama runs on the host machine, not in Docker
-      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen3:14b}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen3.5:4b}
     extra_hosts: ["host.docker.internal:host-gateway"]
     ports: ["8083:8083"]
     depends_on:

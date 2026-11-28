@@ -83,8 +83,15 @@ public class CopilotOrchestrator {
             return new CopilotResponse(ctx.getRunId(), mode, true, null,
                     "No document passage is close enough to the question", List.of(), null, null);
         }
-        GroundedAnswerService.Answer answer =
-                steps.run("answer", ctx, () -> answerService.answer(question, retrieval.hits(), ctx));
+        GroundedAnswerService.Answer answer;
+        try {
+            answer = steps.run("answer", ctx, () -> answerService.answer(question, retrieval.hits(), ctx));
+        } catch (Exception e) {
+            // model too slow or down: tell the employee instead of returning a 500
+            log.warn("Answer step failed: {}", e.getMessage());
+            return new CopilotResponse(ctx.getRunId(), mode, true, null,
+                    "The AI model took too long to answer, please try again", List.of(), null, null);
+        }
         return new CopilotResponse(ctx.getRunId(), mode, answer.refused(), answer.text(), answer.refusalReason(),
                 answer.citations(), null, null);
     }

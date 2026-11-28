@@ -22,7 +22,14 @@ Java 21 · Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · Spring AI 1.1.8 · Pos
 | audit-service | 8085 | Audit trail and AI usage: receives events at `POST /internal/audit/events` | audit_db |
 | common-lib | none | Shared auto-config: correlation ID filter, JWT resource server, Feign header forwarding, and the `AuditEvent` contract | none |
 
-The AI services use a local [Ollama](https://ollama.com): `ollama pull qwen3:14b` and `ollama pull nomic-embed-text`. Guide, documents, evaluation and training files: `ai-feature/`.
+The AI services use the **Ollama Mac app** (not a container), so the model runs fast on the Mac GPU. Install it from https://ollama.com, keep it running, then once:
+```bash
+ollama pull qwen3:14b            # chat model (needs ~10 GB free RAM; qwen3:8b is faster)
+ollama pull nomic-embed-text     # embedding model for search
+ollama list                      # both names must appear exactly like this
+ollama create bo-copilot -f ai-feature/training/Modelfile   # optional custom model, then set OLLAMA_CHAT_MODEL=bo-copilot in .env
+```
+Inside Docker the services reach it at `http://host.docker.internal:11434`; from the IDE they use `http://localhost:11434`. Guide, documents, evaluation and training files: `ai-feature/`.
 
 ## Gateway routes
 

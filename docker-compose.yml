@@ -33,35 +33,6 @@ services:
       retries: 20
 
 
-  # local LLM server. Models are saved in the "ollama" volume, so they download only once.
-  ollama:
-    image: ollama/ollama:latest
-    ports: ["11434:11434"]
-    volumes:
-      - ollama:/root/.ollama
-    healthcheck:
-      test: ["CMD", "ollama", "list"]
-      interval: 10s
-      timeout: 5s
-      retries: 30
-    # NVIDIA GPU on Linux/Windows (much faster). Docker on a Mac cannot use the Mac GPU.
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
-
-  # runs once: downloads the chat model and the embedding model, then exits
-  ollama-pull:
-    image: ollama/ollama:latest
-    environment:
-      OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["sh", "-c", "ollama pull nomic-embed-text && ollama pull ${OLLAMA_CHAT_MODEL:-qwen3:14b}"]
-    depends_on:
-      ollama: { condition: service_healthy }
-
   # ---------- platform ----------
   discovery-server:
     build: { context: ., args: { MODULE: discovery-server } }
@@ -115,15 +86,15 @@ services:
       DB_NAME: knowledge_db
       DB_USER: knowledge_user
       DB_PASSWORD: knowledge_pass
-      OLLAMA_URL: http://ollama:11434
+      OLLAMA_URL: http://host.docker.internal:11434
       KNOWLEDGE_DOCS_FOLDER: /knowledge-docs
+    extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:
       - ./ai-feature/knowledge-docs:/knowledge-docs:ro   # ingested on startup, duplicates are skipped
     ports: ["8082:8082"]
     depends_on:
       postgres: { condition: service_healthy }
       discovery-server: { condition: service_healthy }
-      ollama-pull: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://localhost:8082/actuator/health"]
       <<: *app-health
@@ -137,16 +108,15 @@ services:
       DB_NAME: copilot_db
       DB_USER: copilot_user
       DB_PASSWORD: copilot_pass
-      OLLAMA_URL: http://ollama:11434
+      OLLAMA_URL: http://host.docker.internal:11434     # Ollama runs on the host machine, not in Docker
       OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen3:14b}
-      COPILOT_STEPTIMEOUTSECONDS: 300     # Ollama in Docker runs on CPU, so give each agent step more time
+    extra_hosts: ["host.docker.internal:host-gateway"]
     ports: ["8083:8083"]
     depends_on:
       postgres: { condition: service_healthy }
       discovery-server: { condition: service_healthy }
       auth-service: { condition: service_healthy }
       knowledge-service: { condition: service_healthy }
-      ollama-pull: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://localhost:8083/actuator/health"]
       <<: *app-health
@@ -189,4 +159,3 @@ services:
 
 volumes:
   pgdata:
-  ollama:

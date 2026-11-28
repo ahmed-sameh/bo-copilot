@@ -20,6 +20,8 @@ public class JwtService {
 
     public static final String CLAIM_USER_ID = "userId";
     public static final String CLAIM_ROLE = "role";
+    public static final String CLAIM_SCOPE = "scope";
+    public static final String SCOPE_AUDIT_WRITE = "audit:write";
 
     private final JwtProperties properties;
     private final SecretKey key;
@@ -42,6 +44,20 @@ public class JwtService {
                 .subject(username)
                 .claim(CLAIM_USER_ID, userId)
                 .claim(CLAIM_ROLE, role.name())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusSeconds(properties.getExpirationSeconds())))
+                .signWith(key, Jwts.SIG.HS256)
+                .compact();
+    }
+
+
+    /** Signs a service-to-service token identified by {@code sub} and {@code scope} (no user role). */
+    public String generateServiceToken(String subject, String scope) {
+        Instant now = Instant.now();
+        return Jwts.builder()
+                .issuer(properties.getIssuer())
+                .subject(subject)
+                .claim(CLAIM_SCOPE, scope)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusSeconds(properties.getExpirationSeconds())))
                 .signWith(key, Jwts.SIG.HS256)

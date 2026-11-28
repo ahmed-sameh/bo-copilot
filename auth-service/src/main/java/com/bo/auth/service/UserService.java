@@ -9,6 +9,8 @@ import com.bo.common.security.Role;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,12 +28,14 @@ public class UserService {
 
     // GET ALL USERS
     @Transactional(readOnly = true)
-    public List<UserResponse> getAllUsers(Role role, Boolean active) {
-
-        return userRepository.findAllByFilters(role, active)
-                .stream()
-                .map(this::toResponse)
-                .toList();
+    public Page<UserResponse> getAllUsers(
+            Role role,
+            Boolean active,
+            Pageable pageable
+    ) {
+        return userRepository
+                .findAllByFilters(role, active, pageable)
+                .map(this::toResponse);
     }
 
     // GET USER BY ID

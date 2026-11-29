@@ -1,0 +1,56 @@
+server:
+  port: 8082
+  tomcat:
+    max-swallow-size: 50MB
+
+spring:
+  application:
+    name: knowledge-service
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:knowledge_db}
+    username: ${DB_USER:knowledge_user}
+    password: ${DB_PASSWORD:knowledge_pass}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # Flyway owns the schema
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  ai:
+    ollama:
+      base-url: ${OLLAMA_URL:http://localhost:11434}
+      embedding:
+        options:
+          model: ${OLLAMA_EMBED_MODEL:nomic-embed-text}   # 768 dimensions
+
+knowledge:
+  chunk-size: 800          # characters per chunk
+  chunk-overlap: 150       # characters repeated between neighbour chunks
+  # folder ingested at startup (duplicates are skipped by file hash). Empty = disabled.
+  bootstrap-folder: ${KNOWLEDGE_DOCS_FOLDER:}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    correlation: "[%X{correlationId:-}] "

@@ -16,25 +16,36 @@ spring:
     enabled: true
     locations: classpath:db/migration
   ai:
-    openai:
-      api-key: ${OPENAI_API_KEY:replace-me}
+    ollama:
+      base-url: ${OLLAMA_URL:http://localhost:11434}
       chat:
         options:
-          model: ${OPENAI_MODEL:gpt-4o-mini}
+          model: ${OLLAMA_CHAT_MODEL:qwen3.5:4b}   # or bo-copilot (your Modelfile), or deepseek-r1:14b
+          temperature: 0.1                        # low = less creative = fewer invented policies
+          num-ctx: 4096                           # context window in tokens (smaller = faster)
+          num-predict: 512                        # max tokens the model may write per answer
   cloud:
     circuitbreaker:
       resilience4j:
-        # run Feign calls on the caller's thread so the JWT and correlation ID are forwarded;
-        # timeouts come from the Feign read-timeout below
         disable-thread-pool: true
     openfeign:
       circuitbreaker:
-        enabled: true
+        enabled: false
       client:
         config:
           default:
             connect-timeout: 3000
             read-timeout: 10000
+
+copilot:
+  top-k: 5                     # chunks sent to the model
+  min-similarity: 0.55         # below this cosine similarity we refuse without asking the model
+  max-iterations: 2            # orchestrator: max retrieve -> validate rounds
+  step-timeout-seconds: 120    # per agent step (a local model can be slow, the first call also loads it)
+  # Local Ollama costs nothing. These are reference prices (USD per 1K tokens) of a small cloud model,
+  # so the report can show what the same traffic would cost. Set both to 0 to record 0.
+  prompt-price-per-1k: 0.00015
+  completion-price-per-1k: 0.0006
 
 eureka:
   client:
@@ -55,4 +66,4 @@ management:
 
 logging:
   pattern:
-    correlation: "[%X{correlationId:-}] "
+    correlation: "[%X{correlationId:-}] [run=%X{runId:-}] "

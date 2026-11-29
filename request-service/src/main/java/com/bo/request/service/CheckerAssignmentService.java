@@ -41,7 +41,7 @@ public class CheckerAssignmentService {
      */
     public List<String> fetchActiveCheckers() {
         try {
-            return authServiceClient.getUsers(Role.CHECKER, true).stream()
+            return authServiceClient.getCheckers().stream()
                     .filter(u -> u.role() == Role.CHECKER && u.active())
                     .map(AuthUser::username)
                     .sorted()

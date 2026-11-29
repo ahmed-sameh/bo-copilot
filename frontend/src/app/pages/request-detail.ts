@@ -7,7 +7,7 @@ import { AuditEntry, CATEGORY_LABELS, RequestStatus, ServiceRequest } from '../c
 
 /**
  * Request details + its audit history.
- * - The creator can edit while it is DRAFT or PENDING_APPROVAL.
+ * - The creator (MAKER) can only view it: a MAKER cannot edit requests.
  * - The assigned CHECKER can approve, reject, or edit and approve while it is PENDING_APPROVAL.
  * The buttons only show for the right person; the backend must enforce the same rules.
  */
@@ -41,9 +41,6 @@ import { AuditEntry, CATEGORY_LABELS, RequestStatus, ServiceRequest } from '../c
         }
 
         <div class="row">
-          @if (canEdit()) {
-            <a class="button secondary" [routerLink]="['/requests', r.id, 'edit']">Edit</a>
-          }
           @if (canDecide()) {
             <button (click)="decide('APPROVED')" [disabled]="busy()">Approve</button>
             <a class="button secondary" [routerLink]="['/requests', r.id, 'edit']" [queryParams]="{ approve: 1 }">Edit and approve</a>
@@ -82,10 +79,6 @@ export class RequestDetail implements OnInit {
   error = signal('');
   busy = signal(false);
 
-  canEdit = computed(() => {
-    const r = this.request();
-    return !!r && r.createdBy === this.auth.user()?.username && (r.status === 'DRAFT' || r.status === 'PENDING_APPROVAL');
-  });
 
   canDecide = computed(() => {
     const r = this.request();

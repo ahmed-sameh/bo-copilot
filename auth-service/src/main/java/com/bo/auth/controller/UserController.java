@@ -37,6 +37,14 @@ public class UserController {
         );
     }
 
+    /** Active checkers. Only for service tokens with the users:read scope (see AuthSecurityConfig). */
+    @GetMapping("/checkers")
+    public ResponseEntity<List<UserResponse>> getAllCheckers() {
+        return ResponseEntity.ok(
+                userService.getAllCheckers()
+        );
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
 

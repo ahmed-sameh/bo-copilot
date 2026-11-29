@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,6 +47,8 @@ public class ServiceRequestController {
                 .body(ApiResponse.success(created, Constants.REQUEST_CREATED));
     }
 
+    // a MAKER cannot edit requests; a CHECKER edits (and approves / rejects) them
+    @PreAuthorize("hasRole('CHECKER')")
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<ServiceRequestDTO>> updateRequest(
             @PathVariable String id,

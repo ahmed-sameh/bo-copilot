@@ -17,7 +17,7 @@ export const MENU: MenuItem[] = [
   { label: 'Dashboard', path: '/dashboard', roles: ALL },
   { label: 'Ask Copilot', path: '/copilot', roles: ALL },
   { label: 'My Copilot History', path: '/copilot/history', roles: ALL },
-  { label: 'Knowledge Base', path: '/documents', roles: ALL },
+  { label: 'Knowledge Base', path: '/documents', roles: ['SUPERVISOR'] },
   { label: 'My Requests', path: '/requests', roles: EMPLOYEES },
   { label: 'New Request', path: '/requests/new', roles: EMPLOYEES },
   { label: 'Approval Queue', path: '/approvals', roles: ['CHECKER'] },

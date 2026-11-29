@@ -4,6 +4,7 @@ import com.bo.common.security.ResourceServerSecurityAutoConfiguration;
 import com.bo.common.security.jwt.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,6 +21,8 @@ public class AuthSecurityConfig {
                         .requestMatchers("/internal/**").denyAll()
                         .requestMatchers(ResourceServerSecurityAutoConfiguration.PUBLIC_PATHS).permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/users/checkers")
+                                .hasAuthority("SCOPE_" + JwtService.SCOPE_USERS_READ)
                         .requestMatchers("/api/users", "/api/users/**").hasRole("SUPERVISOR")
                         .anyRequest().authenticated());
         return http.build();

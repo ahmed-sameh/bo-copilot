@@ -26,6 +26,28 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequest, 
                                           @Param("username") String username,
                                           Pageable pageable);
 
+    /** Requests one user created (MAKER screen "My Requests"). status is optional. */
+    @Query("""
+            SELECT r FROM ServiceRequest r
+            WHERE (:status IS NULL OR r.status = :status)
+              AND r.createdBy = :username
+            ORDER BY r.createdAt DESC
+            """)
+    Page<ServiceRequest> findCreatedBy(@Param("status") RequestStatus status,
+                                       @Param("username") String username,
+                                       Pageable pageable);
+
+    /** Requests assigned to one checker (CHECKER screen "Assigned to Me"). status is optional. */
+    @Query("""
+            SELECT r FROM ServiceRequest r
+            WHERE (:status IS NULL OR r.status = :status)
+              AND r.assignee = :username
+            ORDER BY r.createdAt DESC
+            """)
+    Page<ServiceRequest> findAssignedTo(@Param("status") RequestStatus status,
+                                        @Param("username") String username,
+                                        Pageable pageable);
+
     /**
      * Moves every request in {@code from} to {@code to} in one UPDATE. A bulk update skips
      * @UpdateTimestamp, so updated_at is set explicitly. Returns the number of rows changed.

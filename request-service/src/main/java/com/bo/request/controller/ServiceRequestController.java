@@ -36,6 +36,39 @@ public class ServiceRequestController {
     }
 
 
+    /** Every request in the database, newest first, paginated (?page=0&size=10&status=...). SUPERVISOR only. */
+    @PreAuthorize("hasRole('SUPERVISOR')")
+    @GetMapping("/all")
+    public ResponseEntity<ApiResponse<Page<ServiceRequestDTO>>> getEveryRequest(
+            @RequestParam(required = false) RequestStatus status,
+            @PageableDefault(page = 0, size = 10) Pageable pageable) {
+        // username = null means "don't filter by user" (see ServiceRequestRepository.findAllByFilters)
+        Page<ServiceRequestDTO> requests = requestService.getAllRequests(null, status, pageable);
+        return ResponseEntity.ok(ApiResponse.success(requests, Constants.REQUESTS_FETCHED));
+    }
+
+    /** Requests I created, paginated. MAKER and CHECKER (a CHECKER can create requests too). */
+    @PreAuthorize("hasRole('MAKER')")
+    @GetMapping("/mine")
+    public ResponseEntity<ApiResponse<Page<ServiceRequestDTO>>> getMyRequests(
+            @RequestParam(required = false) RequestStatus status,
+            @AuthenticationPrincipal JwtUser user,
+            @PageableDefault(page = 0, size = 10) Pageable pageable) {
+        Page<ServiceRequestDTO> requests = requestService.getCreatedBy(user.username(), status, pageable);
+        return ResponseEntity.ok(ApiResponse.success(requests, Constants.REQUESTS_FETCHED));
+    }
+
+    /** Requests assigned to me as checker, paginated. CHECKER only. */
+    @PreAuthorize("hasRole('CHECKER')")
+    @GetMapping("/assigned")
+    public ResponseEntity<ApiResponse<Page<ServiceRequestDTO>>> getAssignedToMe(
+            @RequestParam(required = false) RequestStatus status,
+            @AuthenticationPrincipal JwtUser user,
+            @PageableDefault(page = 0, size = 10) Pageable pageable) {
+        Page<ServiceRequestDTO> requests = requestService.getAssignedTo(user.username(), status, pageable);
+        return ResponseEntity.ok(ApiResponse.success(requests, Constants.REQUESTS_FETCHED));
+    }
+
     @PostMapping
     public ResponseEntity<ApiResponse<ServiceRequestDTO>> createRequest(
             @RequestBody RequestBodyDTO requestDTO,

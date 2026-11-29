@@ -65,7 +65,8 @@ public class IngestionService {
             throw new IllegalArgumentException("No text found in " + fileName);
         }
 
-        // 4. embed
+        // 4. embed (the slowest stage: one call to Ollama for all chunks)
+        log.info("Embedding {} chunks of {} ...", chunks.size(), fileName);
         List<float[]> embeddings = embedder.embedAll(chunks);
 
         // 5. index (a new file with an existing title = a new version of that document)

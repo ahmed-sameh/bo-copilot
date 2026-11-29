@@ -87,15 +87,6 @@ public class JwtService {
                 Role.valueOf(role));   // unknown role -> IllegalArgumentException -> token rejected
     }
 
-    /** Returns true when the token is valid, without throwing. */
-    public boolean isValid(String token) {
-        try {
-            decode(token);
-            return true;
-        } catch (JwtException | IllegalArgumentException e) {
-            return false;
-        }
-    }
 
     public long getExpirationSeconds() {
         return properties.getExpirationSeconds();

@@ -1,8 +1,7 @@
 # bo-copilot
 
-Banking Operations Copilot: a Spring Boot microservices skeleton (ITI graduation project).
-This version is **config only**. There's no business logic yet, but every service starts, registers with Eureka,
-is reachable through the gateway, and can talk to the others over REST (Feign). There's no message broker: services talk to each other only over REST.
+Banking Operations Copilot: Spring Boot microservices plus an Angular frontend (ITI graduation project).
+Every service registers with Eureka, is reachable through the gateway, and talks to the others over REST (Feign). There's no message broker.
 
 > **New to the project? Start with [SETUP.md](SETUP.md)**, the step-by-step guide to run everything.
 
@@ -27,9 +26,8 @@ The AI services use the **Ollama Mac app** (not a container), so the model runs 
 ollama pull qwen3.5:4b           # chat model (small and fast)
 ollama pull nomic-embed-text     # embedding model for search
 ollama list                      # both names must appear exactly like this
-ollama create bo-copilot -f ai-feature/training/Modelfile   # optional custom model, then set OLLAMA_CHAT_MODEL=bo-copilot in .env
 ```
-Inside Docker the services reach it at `http://host.docker.internal:11434`; from the IDE they use `http://localhost:11434`. Guide, documents, evaluation and training files: `ai-feature/`.
+Inside Docker the services reach it at `http://host.docker.internal:11434`; from the IDE they use `http://localhost:11434`. The knowledge documents in `ai-feature/knowledge-docs/` are ingested on startup.
 
 ## Gateway routes
 
@@ -41,7 +39,7 @@ Inside Docker the services reach it at `http://host.docker.internal:11434`; from
 | `/api/copilot/**` | copilot-service |
 | `/api/documents/**` | knowledge-service |
 
-Public (no token needed): `/api/auth/**`, `/api/*/ping/**`, `/actuator/health`. Everything else needs `Authorization: Bearer <JWT>`.
+Public (no token needed): `/api/auth/**`, `/actuator/health`. Everything else needs `Authorization: Bearer <JWT>`.
 `/internal/**` endpoints are for service-to-service calls only. The gateway never routes them.
 
 ## How the services communicate
@@ -68,34 +66,16 @@ All defaults in `application.yml` point to `localhost`, so no extra config is ne
 
 ## Check that it works
 ```bash
-# every service through the gateway
-curl localhost:8080/api/auth/ping
-curl localhost:8080/api/requests/ping
-curl localhost:8080/api/audit/ping
-curl localhost:8080/api/copilot/ping
-
-# copilot -> request + audit via Feign, and one audit event sent to audit
-curl -H "X-Correlation-Id: demo-1" localhost:8080/api/copilot/ping/downstream
-curl localhost:8080/api/audit/ping/events          # eventsReceived goes up
+# gateway is up
+curl localhost:8080/actuator/health
 
 # security: protected route without a token -> 401
 curl -i localhost:8080/api/requests
 ```
 Dashboard: Eureka http://localhost:8761
 
-A Postman collection with tests for all of this is in `postman/bo-copilot.postman_collection.json` (Import, then Run collection).
-
-## Where to start coding
-| Owner | Next step |
-| --- | --- |
-| Lead | auth-service: `users` table (V2 migration), login endpoint that issues JWTs with common-lib's `JwtService` (claims: `sub`, `userId`, `role`) |
-| request-service dev | `ServiceRequestRepository` entity + V2 migration, CRUD for own drafts, state machine |
-| copilot-service dev | Spring AI chat call, then the agents. Add a `knowledge-service` Feign client when it exists |
-| knowledge dev | create `knowledge-service` (port 8082) from request-service as a template, enable `vector` in `knowledge_db` |
-
 ## Notes
-- The JWT signing key is generated when auth-service starts, so old tokens stop working after a restart. That's fine locally; use a keystore later.
-- The `/api/*/ping` endpoints only exist to check the wiring. Remove them when real endpoints exist.
+- JWTs are signed with the shared `JWT_SECRET` (see `.env.example`); change it outside local development.
 - Postgres is published on **localhost:5433** (not 5432) so it never clashes with a Postgres installed on your machine. Connect a DB tool with `localhost:5433`, user `postgres` / `postgres`.
 - Docker Compose publishes every service port so you can test each one directly. In a real deployment, only expose the gateway (8080), because `/internal/**` endpoints don't require a token.
 - Never edit a Flyway migration that already ran. Add `V2__...sql`, `V3__...sql` instead.

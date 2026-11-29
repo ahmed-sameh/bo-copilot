@@ -41,7 +41,6 @@ public class ResourceServerSecurityAutoConfiguration {
     public static final String[] PUBLIC_PATHS = {
             "/actuator/health/**",
             "/actuator/info",
-            "/api/*/ping/**",
             "/error",
             "/internal/**"   // service-to-service only: the gateway never routes /internal/**
     };

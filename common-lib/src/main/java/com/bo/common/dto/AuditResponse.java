@@ -1,7 +1,6 @@
 package com.bo.common.dto;
 
 import com.bo.common.enums.AuditActionType;
-import com.fasterxml.jackson.databind.JsonNode;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

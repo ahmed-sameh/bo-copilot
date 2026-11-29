@@ -1,0 +1,46 @@
+import { Routes } from '@angular/router';
+import { authGuard, roleGuard } from './core/auth.guard';
+import { ALL, EMPLOYEES } from './core/menu';
+import { Shell } from './layout/shell';
+import { Login } from './pages/login';
+import { Forbidden } from './pages/forbidden';
+import { Dashboard } from './pages/dashboard';
+import { Copilot } from './pages/copilot';
+import { CopilotRuns } from './pages/copilot-runs';
+import { Documents } from './pages/documents';
+import { RequestsList } from './pages/requests-list';
+import { RequestForm } from './pages/request-form';
+import { RequestDetail } from './pages/request-detail';
+import { AuditLog } from './pages/audit-log';
+import { Users } from './pages/users';
+
+/**
+ * Every screen and the roles that can open it (same lists as core/menu.ts).
+ * roleGuard reads data.roles; the backend checks the role again on every call.
+ */
+export const routes: Routes = [
+  { path: 'login', component: Login },
+  {
+    path: '',
+    component: Shell,
+    canActivate: [authGuard],
+    canActivateChild: [roleGuard],
+    children: [
+      { path: 'dashboard', component: Dashboard, data: { roles: ALL } },
+      { path: 'copilot', component: Copilot, data: { roles: ALL } },
+      { path: 'copilot/history', component: CopilotRuns, data: { roles: ALL } },
+      { path: 'copilot/runs', component: CopilotRuns, data: { roles: ['SUPERVISOR'], all: true } },
+      { path: 'documents', component: Documents, data: { roles: ALL } },
+      { path: 'requests', component: RequestsList, data: { roles: EMPLOYEES } },
+      { path: 'requests/new', component: RequestForm, data: { roles: EMPLOYEES } },
+      { path: 'requests/:id', component: RequestDetail, data: { roles: EMPLOYEES } },
+      { path: 'requests/:id/edit', component: RequestForm, data: { roles: EMPLOYEES } },
+      { path: 'approvals', component: RequestsList, data: { roles: ['CHECKER'], queue: true } },
+      { path: 'audit', component: AuditLog, data: { roles: ['CHECKER', 'SUPERVISOR'] } },
+      { path: 'users', component: Users, data: { roles: ['SUPERVISOR'] } },
+      { path: 'forbidden', component: Forbidden },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+    ],
+  },
+  { path: '**', redirectTo: 'dashboard' },
+];

@@ -8,11 +8,14 @@ spring:
     gateway:
       server:
         webflux:
+          # if a service ever adds its own CORS headers, keep only one copy (browsers reject duplicates)
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
           routes:
             - id: auth-service
               uri: lb://auth-service
               predicates:
-                - Path=/api/auth/**
+                - Path=/api/auth/**,/api/users/**
             - id: request-service
               uri: lb://request-service
               predicates:
@@ -29,6 +32,11 @@ spring:
               uri: lb://knowledge-service
               predicates:
                 - Path=/api/documents/**
+
+app:
+  cors:
+    # browser apps allowed to call the gateway (Angular dev server runs on 4200)
+    allowed-origins: http://localhost:*,http://127.0.0.1:*
 
 eureka:
   client:

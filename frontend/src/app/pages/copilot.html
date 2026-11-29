@@ -1,0 +1,131 @@
+<div class="chat">
+  <div class="chat-scroll" #scroller>
+    <div class="chat-column">
+
+      @if (messages().length === 0) {
+        <!-- empty state -->
+        <div class="welcome">
+          <div class="logo">✦</div>
+          <h1>Hi {{ firstName() }}, how can I help?</h1>
+          <p>I answer only from the bank's approved documents and show you the sources.</p>
+          <div class="suggestions">
+            @for (s of suggestions; track s) {
+              <button class="suggestion" (click)="useSuggestion(s)">{{ s }}</button>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="chat-toolbar">
+          <button class="link-btn" (click)="newChat()">+ New chat</button>
+        </div>
+      }
+
+      @for (m of messages(); track $index; let i = $index) {
+        @if (m.role === 'user') {
+          <div class="msg-user"><div class="bubble">{{ m.text }}</div></div>
+        } @else {
+          <div class="msg-assistant">
+            <div class="avatar">✦</div>
+            <div class="msg-body">
+
+              @if (m.error) {
+                <div class="notice error-notice">{{ m.error }}</div>
+              } @else if (m.response?.refused) {
+                <div class="notice">
+                  <b>I couldn't find this in the approved documents.</b>
+                  <div>{{ m.response?.refusalReason }}</div>
+                  <div class="hint">Try asking in a different way, or check with your supervisor.</div>
+                </div>
+              } @else {
+                <div class="markdown" [class.typing-cursor]="i === typingIndex()" [innerHTML]="visibleText(m, i) | markdown"></div>
+              }
+
+              @if (i !== typingIndex() && m.response?.citations?.length) {
+                <div class="sources">
+                  @for (c of m.response!.citations!; track c.number) {
+                    <span class="source-chip" [title]="c.fileName">
+                      <span class="num">{{ c.number }}</span>
+                      {{ c.documentTitle }}{{ c.pageNumber ? ' · p.' + c.pageNumber : '' }}{{ !c.pageNumber && c.section ? ' · ' + c.section : '' }}
+                    </span>
+                  }
+                </div>
+              }
+
+              @if (i !== typingIndex() && m.response?.missingInformation?.length) {
+                <div class="notice">
+                  <b>Missing information</b>
+                  <ul>
+                    @for (x of m.response!.missingInformation!; track x) { <li>{{ x }}</li> }
+                  </ul>
+                </div>
+              }
+
+              @if (i !== typingIndex() && m.response?.requestDraft) {
+                @let d = m.response!.requestDraft!;
+                <div class="draft">
+                  <div class="draft-title">Service request draft</div>
+                  <div class="draft-grid">
+                    <span>Category</span><b>{{ d.category ?? '-' }}</b>
+                    <span>National ID</span><b>{{ d.nid ?? '-' }}</b>
+                    @if (d.accountNumber) { <span>Account</span><b>{{ d.accountNumber }}</b> }
+                    @if (d.customerName) { <span>Customer</span><b>{{ d.customerName }}</b> }
+                    @if (d.commercialRegisterNumber) { <span>Commercial reg.</span><b>{{ d.commercialRegisterNumber }}</b> }
+                  </div>
+                  @if (d.summary) { <p class="muted">{{ d.summary }}</p> }
+                  @if (d.missingFields?.length) {
+                    <p class="error">Not saved, missing: {{ d.missingFields!.join(', ') }}. Add them to your message and try again.</p>
+                  }
+                  @if (d.requestId) {
+                    <p class="success">Saved as a draft and sent for approval. <a [routerLink]="['/requests', d.requestId]">Open request</a></p>
+                  }
+                </div>
+              }
+
+              @if (i === typingIndex()) {
+                <div class="msg-actions"><button class="icon-btn" (click)="finishTyping()">Skip ▸</button></div>
+              }
+              @if (i !== typingIndex() && !m.error && !m.response?.refused && m.text) {
+                <div class="msg-actions">
+                  <button class="icon-btn" (click)="copy(m, i)">{{ copiedIndex() === i ? '✓ Copied' : 'Copy' }}</button>
+                  <span class="mode-tag">{{ m.response?.mode }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      }
+
+      @if (loading()) {
+        <div class="msg-assistant">
+          <div class="avatar pulse">✦</div>
+          <div class="typing"><span></span><span></span><span></span></div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- composer, always at the bottom -->
+  <div class="composer-wrap">
+    <div class="composer">
+      <textarea
+        #input
+        rows="1"
+        [(ngModel)]="question"
+        (input)="autoGrow()"
+        (keydown)="onKeydown($event)"
+        placeholder="Ask about a banking product or procedure..."
+      ></textarea>
+      <div class="composer-bar">
+        <div class="modes">
+          <button type="button" [class.on]="mode === 'ask'" (click)="mode = 'ask'">Quick answer</button>
+          <button type="button" [class.on]="mode === 'assist'" (click)="mode = 'assist'">Assist</button>
+          @if (mode === 'assist' && canPrepareRequest()) {
+            <label class="check"><input type="checkbox" [(ngModel)]="prepareRequest" /> Prepare a request</label>
+          }
+        </div>
+        <button class="send" (click)="send()" [disabled]="loading() || typingIndex() !== null || !question.trim()" title="Send (Enter)">↑</button>
+      </div>
+    </div>
+    <div class="disclaimer">Answers come only from approved documents. Always check the sources.</div>
+  </div>
+</div>

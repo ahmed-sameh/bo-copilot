@@ -1,0 +1,109 @@
+/* Simple global styles: no UI library, so there is nothing extra to learn. */
+:root {
+  --primary: #8a1538;      /* burgundy */
+  --primary-dark: #6b0f2b;
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --text: #1f2933;
+  --muted: #6b7280;
+  --border: #e2e5ea;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+h1, h2, h3, h4 { margin: 0 0 12px; }
+a { color: var(--primary); }
+
+.shell { display: flex; min-height: 100vh; }
+.sidebar { width: 230px; background: var(--primary-dark); color: #fff; padding: 16px 0; flex-shrink: 0; }
+.sidebar .brand { font-weight: 700; font-size: 20px; padding: 0 20px 16px; }
+.sidebar nav a { display: block; color: #f3d9e0; text-decoration: none; padding: 10px 20px; }
+.sidebar nav a:hover { background: rgba(255, 255, 255, 0.08); }
+.sidebar nav a.active { background: rgba(255, 255, 255, 0.18); color: #fff; font-weight: 600; }
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; }
+.topbar { display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--border); }
+.content { padding: 24px; flex: 1; overflow-y: auto; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.row.space { justify-content: space-between; }
+.form { max-width: 520px; display: flex; flex-direction: column; gap: 6px; }
+
+input, select, textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+textarea { width: 100%; resize: vertical; }
+label { font-size: 14px; color: var(--muted); }
+label.inline { color: var(--text); display: flex; gap: 6px; align-items: center; }
+
+button, .button { background: var(--primary); color: #fff; border: none; border-radius: 6px; padding: 8px 16px; cursor: pointer; font: inherit; text-decoration: none; display: inline-block; }
+button:hover, .button:hover { background: var(--primary-dark); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.secondary, .button.secondary { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+button.danger { background: #b42318; }
+
+.table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); }
+.table th, .table td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.table th { background: #fafafa; }
+.table td.wrap { max-width: 320px; }
+.kv td { padding: 4px 12px 4px 0; vertical-align: top; }
+.kv td:first-child { color: var(--muted); }
+
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.mono { font-family: ui-monospace, Menlo, monospace; }
+.error { color: #b42318; }
+.success { color: #067647; }
+.badge { background: #eef0f3; border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
+
+.status { border-radius: 12px; padding: 3px 10px; font-size: 12px; font-weight: 600; background: #eef0f3; }
+.status.DRAFT { background: #eef0f3; color: #374151; }
+.status.PENDING_APPROVAL { background: #fef3c7; color: #92400e; }
+.status.APPROVED { background: #dbeafe; color: #1e40af; }
+.status.EXECUTED { background: #d1fae5; color: #065f46; }
+.status.REJECTED { background: #fee2e2; color: #991b1b; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat { text-align: center; color: var(--muted); margin: 0; }
+.stat span { display: block; font-size: 28px; font-weight: 700; color: var(--text); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.tile { text-decoration: none; font-weight: 600; margin: 0; }
+.tile:hover { border-color: var(--primary); }
+
+.answer { white-space: pre-wrap; line-height: 1.6; }
+.refusal { background: #fff7ed; border-left: 4px solid #f97316; padding: 12px; margin: 8px 0; }
+.citations li { margin-bottom: 4px; }
+
+.login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--primary-dark); }
+.login-card { width: 360px; display: flex; flex-direction: column; gap: 8px; }
+.login-card button { margin-top: 8px; }
+
+/* Copilot answers (Markdown rendered with [innerHTML]). They live here, not in copilot.css,
+   because component styles do not reach HTML inserted with innerHTML. */
+.markdown { line-height: 1.7; font-size: 15.5px; }
+.markdown :first-child { margin-top: 0; }
+.markdown p { margin: 0 0 10px; }
+.markdown ul, .markdown ol { margin: 4px 0 12px; padding-left: 22px; }
+.markdown li { margin-bottom: 4px; }
+.markdown h1, .markdown h2, .markdown h3 { font-size: 16px; margin: 16px 0 6px; }
+.markdown code { background: #efece8; border-radius: 4px; padding: 1px 5px; font-size: 13.5px; }
+.markdown pre { background: #2b2a28; color: #f5f3ef; border-radius: 8px; padding: 12px; overflow-x: auto; }
+.markdown pre code { background: none; padding: 0; color: inherit; }
+.markdown table { border-collapse: collapse; margin: 8px 0 12px; font-size: 14px; display: block; max-width: 100%; overflow-x: auto; }
+.markdown th, .markdown td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+.markdown th { background: #f3f1ee; }
+.markdown blockquote { border-left: 3px solid var(--border); margin: 8px 0; padding-left: 12px; color: var(--muted); }
+/* [n] source marks inside the text */
+.markdown sup { background: #f3e6ea; color: var(--primary); border-radius: 4px; padding: 0 5px; font-size: 11px; font-weight: 600; margin-left: 2px; }
+
+
+/* blinking caret at the end of an answer while it is being typed */
+.markdown.typing-cursor > :last-child::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  background: var(--primary);
+  border-radius: 2px;
+  animation: caret 0.9s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }

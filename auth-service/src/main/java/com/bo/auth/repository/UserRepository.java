@@ -26,6 +26,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
             ORDER BY u.username ASC
             """)
     Page<User> findAllByFilters(@Param("role") Role role, @Param("active") Boolean active, Pageable pageable);
+
+    /** Active users with the given role, sorted by username (stable order for round robin). */
+    List<User> findByRoleAndActiveTrueOrderByUsernameAsc(Role role);
 }
 
 

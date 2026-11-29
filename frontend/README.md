@@ -31,13 +31,13 @@ The project PDF has 2 roles: **Branch Employee** and **Supervisor**. The backend
 | Dashboard | `/dashboard` | ✓ | ✓ | ✓ | `GET /api/requests` | (summary) |
 | Ask Copilot (ask + assist) | `/copilot` | ✓ | ✓ | ✓ (no draft) | `POST /api/copilot/ask`, `/assist` | Ask questions, citations, refusal |
 | My Copilot History | `/copilot/history` | ✓ | ✓ | ✓ | `GET /api/copilot/runs/me` | Run ID tracing |
-| Knowledge Base (list) | `/documents` | ✓ | ✓ | ✓ | `GET /api/documents` | Document metadata |
+| Knowledge Base (list) | `/documents` | | | ✓ | `GET /api/documents` (SUPERVISOR) | Document metadata |
 | Upload document | `/documents` (form) | | | ✓ | `POST /api/documents` (SUPERVISOR) | Ingestion PDF + Markdown |
 | My Requests | `/requests` | ✓ | ✓ | | `GET /api/requests` | Status and history of own requests |
-| New / edit request | `/requests/new`, `/requests/:id/edit` | ✓ | ✓ | | `POST`, `PUT /api/requests` | Create and edit own drafts |
+| New request | `/requests/new` | ✓ | ✓ | | `POST /api/requests` | Create requests (a MAKER cannot edit them) |
 | Request details + history | `/requests/:id` | ✓ | ✓ | | `GET /api/requests/{id}`, `GET /api/audit-log?requestId=` | Outcome, change history |
 | Approval Queue | `/approvals` | | ✓ | | `GET /api/requests?status=PENDING_APPROVAL` | Pending approval queue |
-| Approve / Reject / Edit and approve | `/requests/:id` buttons | | ✓ (assignee only) | | `PUT /api/requests/{id}` with new status | Approve, reject, edit and approve |
+| Approve / Reject / Edit and approve | `/requests/:id` buttons, `/requests/:id/edit?approve=1` | | ✓ (assignee only) | | `PUT /api/requests/{id}` (CHECKER) with new status | Approve, reject, edit and approve |
 | Audit Log | `/audit` | | ✓ | ✓ | `GET /api/audit-log` | Approval and execution history |
 | Users | `/users` | | | ✓ | `GET/POST/PATCH /api/users` (SUPERVISOR) | Roles and permissions |
 | AI Usage & Cost | `/copilot/runs` | | | ✓ | `GET /api/copilot/runs` (SUPERVISOR) | Token usage and cost per request |

@@ -5,10 +5,10 @@ import { ApiService, errorMessage } from '../core/api.service';
 import { CATEGORY_LABELS, RequestBody, RequestCategory, RequestStatus } from '../core/models';
 
 /**
- * Create a request, edit my own request, or (for a checker) "edit and approve".
+ * Create a request, or (CHECKER only) "edit and approve".
  * - /requests/new                -> create (backend saves it and sends it to a checker)
- * - /requests/:id/edit           -> edit, status stays the same
  * - /requests/:id/edit?approve=1 -> checker edits and approves in one step
+ * A MAKER cannot edit requests (route guard + @PreAuthorize on PUT /api/requests/{id}).
  * The same rules as ServiceRequestValidator are checked here first, so the user sees
  * the error before the call; the backend still validates everything.
  */

@@ -22,6 +22,7 @@ public class JwtService {
     public static final String CLAIM_ROLE = "role";
     public static final String CLAIM_SCOPE = "scope";
     public static final String SCOPE_AUDIT_WRITE = "audit:write";
+    public static final String SCOPE_USERS_READ = "users:read";
 
     private final JwtProperties properties;
     private final SecretKey key;

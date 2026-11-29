@@ -20,6 +20,9 @@ public class SecurityConfig {
                         .requestMatchers(ResourceServerSecurityAutoConfiguration.PUBLIC_PATHS).permitAll()
                         // only a supervisor can add documents to the knowledge base
                         .requestMatchers(HttpMethod.POST, "/api/documents").hasRole("SUPERVISOR")
+                        // the knowledge base screen (list + debug search) is for supervisors only;
+                        // the copilot searches through /internal/retrieval/search, not this path
+                        .requestMatchers("/api/documents", "/api/documents/**").hasRole("SUPERVISOR")
                         .anyRequest().authenticated());
         return http.build();
     }

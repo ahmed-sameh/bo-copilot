@@ -38,6 +38,16 @@ public class UserService {
                 .map(this::toResponse);
     }
 
+    // GET ACTIVE CHECKERS (service-to-service: request-service round robin)
+    @Transactional(readOnly = true)
+    public List<UserResponse> getAllCheckers() {
+        return userRepository
+                .findByRoleAndActiveTrueOrderByUsernameAsc(Role.CHECKER)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     // GET USER BY ID
     @Transactional(readOnly = true)
     public UserResponse getUserById(Long id) {

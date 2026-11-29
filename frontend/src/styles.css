@@ -31,7 +31,6 @@ a { color: var(--primary); }
 input, select, textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
 textarea { width: 100%; resize: vertical; }
 label { font-size: 14px; color: var(--muted); }
-label.inline { color: var(--text); display: flex; gap: 6px; align-items: center; }
 
 button, .button { background: var(--primary); color: #fff; border: none; border-radius: 6px; padding: 8px 16px; cursor: pointer; font: inherit; text-decoration: none; display: inline-block; }
 button:hover, .button:hover { background: var(--primary-dark); }
@@ -67,9 +66,6 @@ button.danger { background: #b42318; }
 .tile { text-decoration: none; font-weight: 600; margin: 0; }
 .tile:hover { border-color: var(--primary); }
 
-.answer { white-space: pre-wrap; line-height: 1.6; }
-.refusal { background: #fff7ed; border-left: 4px solid #f97316; padding: 12px; margin: 8px 0; }
-.citations li { margin-bottom: 4px; }
 
 .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--primary-dark); }
 .login-card { width: 360px; display: flex; flex-direction: column; gap: 8px; }

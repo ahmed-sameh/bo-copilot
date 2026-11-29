@@ -6,7 +6,6 @@ import com.bo.common.dto.AuditRequest;
 import com.bo.audit.exception.AuditNotFoundException;
 import com.bo.audit.repo.AuditRepo;
 import com.bo.common.dto.AuditResponse;
-import com.bo.common.enums.AuditActionType;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;

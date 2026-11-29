@@ -52,7 +52,6 @@ public class GatewaySecurityConfig {
                 .authorizeExchange(ex -> ex
                         .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .pathMatchers("/api/auth/**").permitAll()          // login, register
-                        .pathMatchers("/api/*/ping/**").permitAll()        // wiring checks
                         .pathMatchers("/actuator/health/**", "/actuator/info").permitAll()
                         .pathMatchers("/internal/**", "/api/*/internal/**").denyAll()  // never exposed outside
                         .anyExchange().authenticated())

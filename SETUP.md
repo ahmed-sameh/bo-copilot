@@ -28,12 +28,11 @@ Repeat until all 7 rows say `(healthy)`: postgres, discovery-server, api-gateway
 
 ## 4. Check it works
 ```bash
-curl localhost:8080/api/copilot/ping/downstream
+curl localhost:8080/actuator/health
 ```
-You should see `"status":"UP"` for both request-service and audit-service.
+You should see `"status":"UP"`.
 
 - Eureka dashboard: http://localhost:8761. All 5 services should be listed.
-- Postman: import `postman/bo-copilot.postman_collection.json`, then click **Run collection**. All tests should be green.
 
 ## 5. Daily commands
 ```bash

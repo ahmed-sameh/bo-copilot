@@ -8,7 +8,7 @@ import { Dashboard } from './pages/dashboard';
 import { Copilot } from './pages/copilot';
 import { CopilotRuns } from './pages/copilot-runs';
 import { Documents } from './pages/documents';
-import { RequestsList } from './pages/requests-list';
+import { ApprovalQueue } from './pages/approval-queue';
 import { RequestForm } from './pages/request-form';
 import { RequestDetail } from './pages/request-detail';
 import { RequestsTable } from './pages/requests-table';
@@ -39,7 +39,7 @@ export const routes: Routes = [
       { path: 'requests/:id', component: RequestDetail, data: { roles: [...EMPLOYEES, 'SUPERVISOR'] } },
       // only a CHECKER edits a request, and only as "edit and approve" (a MAKER cannot edit)
       { path: 'requests/:id/edit', component: RequestForm, data: { roles: ['CHECKER'] } },
-      { path: 'approvals', component: RequestsList, data: { roles: ['CHECKER'], queue: true } },
+      { path: 'approvals', component: ApprovalQueue, data: { roles: ['CHECKER'] } },
       { path: 'audit', component: AuditLog, data: { roles: ALL } }, // employees: only via ?requestId= (backend checks it)
       { path: 'users', component: Users, data: { roles: ['SUPERVISOR'] } },
       { path: 'forbidden', component: Forbidden },

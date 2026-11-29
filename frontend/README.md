@@ -15,7 +15,7 @@ npm start            # = ng serve, opens on http://localhost:4200
 ```
 
 Start the backend first (`docker compose up` in the repo root, or from the IDE) and restart the api-gateway once
-after pulling this change, so it picks up the new CORS origin. Check it with `curl localhost:8080/api/auth/ping`.
+after pulling this change, so it picks up the new CORS origin. Check it with `curl localhost:8080/actuator/health`.
 
 Build for production: `npm run build` (output in `dist/frontend/browser`).
 

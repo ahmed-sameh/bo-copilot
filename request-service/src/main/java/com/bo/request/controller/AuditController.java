@@ -7,7 +7,6 @@ import com.bo.common.security.jwt.JwtUser;
 import com.bo.request.client.AuditServiceClient;
 import com.bo.request.service.RequestService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

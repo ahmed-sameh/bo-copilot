@@ -26,6 +26,7 @@
         <module>request-service</module>
         <module>audit-service</module>
         <module>copilot-service</module>
+        <module>knowledge-service</module>
     </modules>
 
     <properties>

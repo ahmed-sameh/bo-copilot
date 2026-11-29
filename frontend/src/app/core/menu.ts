@@ -19,9 +19,12 @@ export const MENU: MenuItem[] = [
   { label: 'My Copilot History', path: '/copilot/history', roles: ALL },
   { label: 'Knowledge Base', path: '/documents', roles: ['SUPERVISOR'] },
   { label: 'My Requests', path: '/requests', roles: EMPLOYEES },
+  { label: 'Assigned to Me', path: '/requests/assigned', roles: ['CHECKER'] },
   { label: 'New Request', path: '/requests/new', roles: EMPLOYEES },
   { label: 'Approval Queue', path: '/approvals', roles: ['CHECKER'] },
-  { label: 'Audit Log', path: '/audit', roles: ['CHECKER', 'SUPERVISOR'] },
+  { label: 'All Requests', path: '/requests/all', roles: ['SUPERVISOR'] },
+  // MAKER / CHECKER open the audit trail of one request from the "Audit trail" column instead
+  { label: 'Audit Log', path: '/audit', roles: ['SUPERVISOR'] },
   { label: 'Users', path: '/users', roles: ['SUPERVISOR'] },
   { label: 'AI Usage & Cost', path: '/copilot/runs', roles: ['SUPERVISOR'] },
 ];

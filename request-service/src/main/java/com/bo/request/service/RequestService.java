@@ -40,6 +40,21 @@ public class RequestService {
                 .map(RequestMapper::toDTO);
     }
 
+    public Page<ServiceRequestDTO> getCreatedBy(String username, RequestStatus status, Pageable pageable) {
+        return requestRepository.findCreatedBy(status, username, pageable).map(RequestMapper::toDTO);
+    }
+
+    public Page<ServiceRequestDTO> getAssignedTo(String username, RequestStatus status, Pageable pageable) {
+        return requestRepository.findAssignedTo(status, username, pageable).map(RequestMapper::toDTO);
+    }
+
+    /** True when the user created the request or it is assigned to them (used to protect its audit trail). */
+    public boolean isCreatorOrAssignee(String requestId, String username) {
+        return requestRepository.findById(requestId)
+                .map(r -> username.equals(r.getCreatedBy()) || username.equals(r.getAssignee()))
+                .orElse(false);
+    }
+
     /**
      * Creates the request as DRAFT and hands it to the next CHECKER by round robin, which moves it
      * to PENDING_APPROVAL. With no checker available it stays DRAFT and unassigned, and

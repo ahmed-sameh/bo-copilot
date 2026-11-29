@@ -26,6 +26,18 @@ export class ApiService {
       .pipe(map((r) => r.data));
   }
 
+  /**
+   * One page of requests, paginated by the backend:
+   * 'all' = every request (SUPERVISOR), 'mine' = I created (MAKER, CHECKER), 'assigned' = assigned to me (CHECKER).
+   */
+  getRequestsPage(scope: 'all' | 'mine' | 'assigned', status?: RequestStatus, page = 0, size = 10): Observable<Page<ServiceRequest>> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (status) params = params.set('status', status);
+    return this.http
+      .get<ApiResponse<Page<ServiceRequest>>>(`${this.api}/api/requests/${scope}`, { params })
+      .pipe(map((r) => r.data));
+  }
+
   getRequest(id: string): Observable<ServiceRequest> {
     return this.http.get<ApiResponse<ServiceRequest>>(`${this.api}/api/requests/${id}`).pipe(map((r) => r.data));
   }

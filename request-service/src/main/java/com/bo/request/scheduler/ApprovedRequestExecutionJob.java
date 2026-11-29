@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 
 /**
- * Executes approved requests: every hour (on the hour), all APPROVED requests become EXECUTED.
+ * Executes approved requests: every 15 minutes (at :00, :15, :30, :45), all APPROVED requests become EXECUTED.
  *
  * It is one UPDATE ... WHERE status = 'APPROVED', so it is atomic and safe to run on several
  * instances at once: a request is executed once, and a second run finds nothing to change.
@@ -23,12 +23,14 @@ public class ApprovedRequestExecutionJob {
 
     private final ServiceRequestRepository requestRepository;
 
-    @Scheduled(cron = "${app.execution.cron:0 0 * * * *}")
+    @Scheduled(cron = "${app.execution.cron:0 0/15 * * * *}")
     @Transactional
     public void executeApprovedRequests() {
         int executed = requestRepository.updateStatus(RequestStatus.APPROVED, RequestStatus.EXECUTED, Instant.now());
         if (executed > 0) {
             log.info("Executed {} approved request(s)", executed);
+        }else {
+            log.info("No Applications to Execute");
         }
     }
 }

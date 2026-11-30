@@ -80,7 +80,11 @@ export interface AuditEntry {
   userId: string;
   action: string;
   issuedTime: string;
+  requestDetails?: RequestSnapshot | null;   // the request fields at the time of this action
 }
+
+/** Request fields saved by request-service with every audit event (nid, accountNumber, ...). */
+export type RequestSnapshot = Record<string, string | number | null>;
 
 // ---------- knowledge-service ----------
 export interface KnowledgeDocument {

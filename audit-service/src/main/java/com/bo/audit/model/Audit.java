@@ -44,11 +44,13 @@ public class Audit {
                  String userName,
                  String userId,
                  AuditActionType action,
+                 JsonNode requestDetails,
                  Instant issuedTime) {
         this.requestId = requestId;
         this.userName = userName;
         this.userId = userId;
         this.action = action;
+        this.request = requestDetails;
         this.issuedTime = issuedTime;
     }
 }

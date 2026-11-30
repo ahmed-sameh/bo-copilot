@@ -3,6 +3,7 @@ package com.bo.request.service;
 import com.bo.common.dto.AuditRequest;
 import com.bo.request.client.AuditServiceClient;
 import com.bo.request.dto.RequestCreatedEvent;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -16,6 +17,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 public class RequestAuditListener {
 
     private final AuditServiceClient auditServiceClient;
+    private final ObjectMapper objectMapper;
 
     @Async("auditTaskExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -27,8 +29,8 @@ public class RequestAuditListener {
                     event.createdBy(),
                     event.actionTaken(),
                     event.status(),
+                    objectMapper.valueToTree(event.requestDetails()),
                     event.updatedAt()
-
             );
 
             auditServiceClient.create(auditRequest);

@@ -38,7 +38,7 @@ public class ServiceRequestController {
 
 
     /** Every request in the database, newest first, paginated (?page=0&size=10&status=...). SUPERVISOR only. */
-    @PreAuthorize("hasAnyRole('" + Role.CHECKER_ROLE + "')")
+    @PreAuthorize("hasAnyRole('" + Role.SUPERVISOR_ROLE + "')")
     @GetMapping("/all")
     public ResponseEntity<ApiResponse<Page<ServiceRequestDTO>>> getEveryRequest(
             @RequestParam(required = false) RequestStatus status,

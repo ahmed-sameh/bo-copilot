@@ -14,4 +14,9 @@ public enum Role {
     public String authority() {
         return "ROLE_" + name();
     }
+
+    public static final String MAKER_ROLE = "MAKER";
+    public static final String CHECKER_ROLE = "CHECKER";
+    public static final String SUPERVISOR_ROLE = "SUPERVISOR";
+
 }

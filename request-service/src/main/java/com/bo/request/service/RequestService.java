@@ -16,10 +16,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
 import java.time.Instant;
 import java.util.List;
-
 import static com.bo.request.entity.ServiceRequest.*;
 
 @Slf4j
@@ -90,6 +88,7 @@ public class RequestService {
                 saved.getStatus(),
                 saved.getUpdatedAt(),
                 saved.getCreatedBy(),
+                saved.getDetails(),
                 AuditActionType.REQUEST_CREATED
         ));
 
@@ -113,6 +112,7 @@ public class RequestService {
                 saved.getStatus(),
                 saved.getUpdatedAt(),
                 saved.getCreatedBy(),
+                saved.getDetails(),
                 actionTaken
         ));
 

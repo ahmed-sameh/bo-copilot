@@ -30,6 +30,7 @@ public class AuditService {
                 body.userName(),
                 body.userId(),
                 body.action(),
+                body.requestDetails(),
                 body.issuedTime() != null ? body.issuedTime() : Instant.now()
         );
         return repository.save(audit);
@@ -47,6 +48,7 @@ public class AuditService {
         auditResponse.setRequestId(audit.getRequestId());
         auditResponse.setUserId(audit.getUserId());
         auditResponse.setUserName(audit.getUserName());
+        auditResponse.setRequestDetails(audit.getRequest());
 
         return auditResponse;
     }
@@ -79,6 +81,7 @@ public class AuditService {
         response.setUserName(audit.getUserName());
         response.setAction(audit.getAction());
         response.setIssuedTime(audit.getIssuedTime());
+        response.setRequestDetails(audit.getRequest());
         return response;
     }
 

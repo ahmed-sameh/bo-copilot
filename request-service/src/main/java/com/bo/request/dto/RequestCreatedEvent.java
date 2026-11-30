@@ -10,5 +10,6 @@ public record RequestCreatedEvent(
         RequestStatus status,
         Instant updatedAt,
         String createdBy,
+        RequestDetails requestDetails,
         AuditActionType actionTaken
 ) {}

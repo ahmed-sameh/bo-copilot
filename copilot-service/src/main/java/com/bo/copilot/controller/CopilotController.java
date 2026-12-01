@@ -49,7 +49,7 @@ public class CopilotController {
             @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization,
             @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId) {
         return run(request, user, authorization, correlationId,
-                ctx -> orchestrator.assist(request.question(), request.prepareRequest(), ctx));
+                ctx -> orchestrator.assist(request.question(), request.prepareRequest(), request.history(), ctx));
     }
 
     /** My own copilot history. */

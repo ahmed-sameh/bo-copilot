@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
-  ApiResponse, AuditEntry, CopilotResponse, CopilotRun, KnowledgeDocument, Page,
+  ApiResponse, AuditEntry, ChatTurn, CopilotResponse, CopilotRun, KnowledgeDocument, Page,
   RequestBody, RequestStatus, Role, ServiceRequest, User,
 } from './models';
 
@@ -65,9 +65,10 @@ export class ApiService {
       .pipe(map((r) => r.data));
   }
 
-  assist(question: string, prepareRequest: boolean): Observable<CopilotResponse> {
+  /** history = the last chat messages, so the copilot remembers the conversation (the backend keeps none). */
+  assist(question: string, prepareRequest: boolean, history: ChatTurn[] = []): Observable<CopilotResponse> {
     return this.http
-      .post<ApiResponse<CopilotResponse>>(`${this.api}/api/copilot/assist`, { question, prepareRequest })
+      .post<ApiResponse<CopilotResponse>>(`${this.api}/api/copilot/assist`, { question, prepareRequest, history })
       .pipe(map((r) => r.data));
   }
 

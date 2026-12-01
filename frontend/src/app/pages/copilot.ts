@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService, errorMessage } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { MarkdownPipe } from '../core/markdown.pipe';
-import { CopilotResponse } from '../core/models';
+import { ChatTurn, CopilotResponse } from '../core/models';
 
 /** One line in the conversation: what the employee asked, or what the copilot answered. */
 interface ChatMessage {
@@ -16,8 +16,8 @@ interface ChatMessage {
 
 /**
  * Chat screen for the AI copilot.
- * Each question is sent on its own (the backend has no conversation memory),
- * the screen just keeps the list so the employee can scroll back.
+ * The backend has no conversation memory, so in Assist mode the screen sends the last messages
+ * with every question (history). That way "make another one with nid X" reuses the previous request.
  * - Quick mode   -> POST /api/copilot/ask    (retrieve + grounded answer)
  * - Assist mode  -> POST /api/copilot/assist (3 agents, can also prepare a request DRAFT)
  */
@@ -84,6 +84,7 @@ export class Copilot implements OnDestroy {
     const question = this.question.trim();
     if (!question || this.loading() || this.typingIndex() !== null) return;
 
+    const history = this.buildHistory(); // taken before the new question is added
     this.messages.update((list) => [...list, { role: 'user', text: question }]);
     this.question = '';
     this.loading.set(true);
@@ -93,12 +94,31 @@ export class Copilot implements OnDestroy {
     const call =
       this.mode === 'ask'
         ? this.api.ask(question)
-        : this.api.assist(question, this.prepareRequest && this.canPrepareRequest());
+        : this.api.assist(question, this.prepareRequest && this.canPrepareRequest(), history);
 
     call.subscribe({
       next: (res) => this.addAnswer({ role: 'assistant', text: res.answer ?? '', response: res }),
       error: (err) => this.addAnswer({ role: 'assistant', text: '', error: errorMessage(err) }),
     });
+  }
+
+  /**
+   * The last 6 messages as plain text for the copilot's memory.
+   * For a request draft we add its fields, so the model can see what was prepared before.
+   */
+  private buildHistory(): ChatTurn[] {
+    return this.messages()
+      .filter((m) => !m.error)
+      .slice(-6)
+      .map((m) => {
+        let text = m.text || m.response?.refusalReason || '';
+        const d = m.response?.requestDraft;
+        if (d) {
+          text += ` [Request draft: category=${d.category}, nid=${d.nid}, accountNumber=${d.accountNumber},`
+            + ` customerName=${d.customerName}, commercialRegisterNumber=${d.commercialRegisterNumber}]`;
+        }
+        return { role: m.role, text };
+      });
   }
 
   copy(message: ChatMessage, index: number) {

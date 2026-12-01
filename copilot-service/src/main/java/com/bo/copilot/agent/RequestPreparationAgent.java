@@ -2,6 +2,7 @@ package com.bo.copilot.agent;
 
 import com.bo.common.dto.ApiResponse;
 import com.bo.copilot.client.RequestClient;
+import com.bo.copilot.dto.ChatTurn;
 import com.bo.copilot.llm.LlmClient;
 import com.bo.copilot.llm.Prompts;
 import com.bo.copilot.llm.RunContext;
@@ -29,11 +30,14 @@ public class RequestPreparationAgent {
     private static final Set<String> CATEGORIES =
             Set.of("CARD_SERVICE_INQUIRY", "ACCOUNT_SERVICE_INQUIRY", "LOAN_SERVICE_INQUIRY");
 
+    private static final int MAX_HISTORY = 6;   // only the last 6 messages are sent to the model
+
     private final LlmClient llm;
     private final RequestClient requestClient;
 
-    public RequestDraft prepare(String employeeMessage, RunContext ctx) {
-        RequestDraft draft = llm.chatForJson(Prompts.REQUEST_PREPARATION, employeeMessage, RequestDraft.class, ctx);
+    public RequestDraft prepare(String employeeMessage, List<ChatTurn> history, RunContext ctx) {
+        String userPrompt = withHistory(employeeMessage, history);
+        RequestDraft draft = llm.chatForJson(Prompts.REQUEST_PREPARATION, userPrompt, RequestDraft.class, ctx);
 
         List<String> missing = findMissingFields(draft);
         if (!missing.isEmpty()) {
@@ -43,6 +47,25 @@ public class RequestPreparationAgent {
         ApiResponse<JsonNode> saved = requestClient.createDraft(ctx.getBearerToken(), toRequestBody(draft));
         String id = saved.getData() != null && saved.getData().hasNonNull("id") ? saved.getData().get("id").asText() : null;
         return draft.withValidation(List.of(), id);
+    }
+
+    /**
+     * Puts the last few chat messages before the new message, so "make another one with nid X"
+     * can reuse the category and fields of the previous request.
+     */
+    static String withHistory(String employeeMessage, List<ChatTurn> history) {
+        if (history == null || history.isEmpty()) {
+            return employeeMessage;
+        }
+        List<ChatTurn> last = history.subList(Math.max(0, history.size() - MAX_HISTORY), history.size());
+        StringBuilder sb = new StringBuilder("PREVIOUS CONVERSATION:\n");
+        for (ChatTurn turn : last) {
+            String text = turn.text() == null ? "" : turn.text();
+            if (text.length() > 500) text = text.substring(0, 500);
+            sb.append("assistant".equals(turn.role()) ? "Copilot: " : "Employee: ").append(text).append("\n");
+        }
+        sb.append("\nNEW MESSAGE:\n").append(employeeMessage);
+        return sb.toString();
     }
 
     List<String> findMissingFields(RequestDraft d) {

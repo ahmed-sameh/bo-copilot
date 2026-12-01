@@ -2,6 +2,7 @@ package com.bo.copilot.orchestrator;
 
 import com.bo.copilot.agent.*;
 import com.bo.copilot.config.CopilotProperties;
+import com.bo.copilot.dto.ChatTurn;
 import com.bo.copilot.dto.CopilotResponse;
 import com.bo.copilot.llm.RunContext;
 import com.bo.copilot.service.GroundedAnswerService;
@@ -36,7 +37,7 @@ public class CopilotOrchestrator {
     private final StepRunner steps;
     private final CopilotProperties properties;
 
-    public CopilotResponse assist(String question, boolean prepareRequest, RunContext ctx) {
+    public CopilotResponse assist(String question, boolean prepareRequest, List<ChatTurn> history, RunContext ctx) {
         try {
             String query = question;
             RetrievalResult retrieval = null;
@@ -55,11 +56,14 @@ public class CopilotOrchestrator {
                 query = question + " " + String.join(" ", validation.missingOrEmpty());
             }
 
-            RequestDraft draft = prepareRequest
-                    ? steps.run("request-preparation", ctx, () -> requestAgent.prepare(question, ctx))
-                    : null;
+            RequestDraft draft = prepareRequest ? prepareDraft(question, history, ctx) : null;
 
             if (!validation.sufficient()) {
+                if (draft != null) {
+                    // the employee asked for a request, not for a policy answer: return the draft, do not refuse
+                    return new CopilotResponse(ctx.getRunId(), "ASSIST", false, draftMessage(draft), null,
+                            List.of(), null, draft);
+                }
                 return new CopilotResponse(ctx.getRunId(), "ASSIST", true, null, validation.reason(),
                         List.of(), validation.missingOrEmpty(), draft);
             }
@@ -94,6 +98,27 @@ public class CopilotOrchestrator {
         }
         return new CopilotResponse(ctx.getRunId(), mode, answer.refused(), answer.text(), answer.refusalReason(),
                 answer.citations(), null, null);
+    }
+
+    /** Runs the Request Preparation Agent. If it fails we still answer, just without a draft. */
+    private RequestDraft prepareDraft(String question, List<ChatTurn> history, RunContext ctx) {
+        try {
+            return steps.run("request-preparation", ctx, () -> requestAgent.prepare(question, history, ctx));
+        } catch (Exception e) {
+            log.warn("Request preparation failed: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    private static String draftMessage(RequestDraft draft) {
+        if (draft.requestId() != null) {
+            return "I prepared the request and saved it as a DRAFT (id " + draft.requestId()
+                    + "). Please review it and submit it yourself.";
+        }
+        if (draft.missingFields() == null || draft.missingFields().isEmpty()) {
+            return "I sent the request to request-service but it did not return an id, please check your drafts.";
+        }
+        return "I could not save the request yet. Missing information: " + String.join(", ", draft.missingFields());
     }
 
     private CopilotResponse fallback(String question, RunContext ctx) {

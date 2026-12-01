@@ -120,6 +120,12 @@ export interface RequestDraft {
   requestId: string | null;
 }
 
+/** One earlier chat message sent back to the copilot as memory. */
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
 export interface CopilotResponse {
   runId: string;
   mode: 'ASK' | 'ASSIST' | 'FALLBACK';

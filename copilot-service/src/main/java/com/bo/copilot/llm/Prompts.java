@@ -40,9 +40,15 @@ public final class Prompts {
 
     public static final String REQUEST_PREPARATION = """
             You extract a service-request draft from the employee's message.
-            Allowed categories: CARD_SERVICE_INQUIRY, ACCOUNT_SERVICE_INQUIRY, LOAN_SERVICE_INQUIRY.
+            Allowed categories (use exactly one of these names):
+            - CARD_SERVICE_INQUIRY: anything about a card (replacement, lost or stolen card, PIN, activation, limits)
+            - ACCOUNT_SERVICE_INQUIRY: anything about an account (opening, closing, statements, certificates)
+            - LOAN_SERVICE_INQUIRY: anything about a loan
             Reply with JSON only, no other text. Use null for anything the message does not state.
             Never guess numbers.
+            If there is a PREVIOUS CONVERSATION and the NEW MESSAGE refers to it ("another one", "the same",
+            "also for"), keep the category and the fields of the previous request and change only what the
+            NEW MESSAGE gives (for example a new national ID or account number).
             {"category": "...", "nid": "14 digit national ID or null", "accountNumber": number or null,
              "customerName": "... or null", "commercialRegisterNumber": number or null,
              "summary": "one sentence describing what the customer needs"}

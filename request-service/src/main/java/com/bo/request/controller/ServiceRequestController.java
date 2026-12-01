@@ -1,5 +1,6 @@
 package com.bo.request.controller;
 
+import com.bo.common.security.Role;
 import com.bo.common.util.Constants;
 import com.bo.common.dto.ApiResponse;
 import com.bo.common.enums.RequestStatus;
@@ -26,6 +27,7 @@ public class ServiceRequestController {
     private final RequestService requestService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('" + Role.MAKER_ROLE + "', '" + Role.CHECKER_ROLE + "')")
     public ResponseEntity<ApiResponse<Page<ServiceRequestDTO>>> getAllRequests(
             @RequestParam(required = false) RequestStatus status,
             @AuthenticationPrincipal JwtUser user,
@@ -36,7 +38,7 @@ public class ServiceRequestController {
 
 
     /** Every request in the database, newest first, paginated (?page=0&size=10&status=...). SUPERVISOR only. */
-    @PreAuthorize("hasRole('SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('" + Role.SUPERVISOR_ROLE + "')")
     @GetMapping("/all")
     public ResponseEntity<ApiResponse<Page<ServiceRequestDTO>>> getEveryRequest(
             @RequestParam(required = false) RequestStatus status,
@@ -47,7 +49,7 @@ public class ServiceRequestController {
     }
 
     /** Requests I created, paginated. MAKER and CHECKER (a CHECKER can create requests too). */
-    @PreAuthorize("hasRole('MAKER')")
+    @PreAuthorize("hasAnyRole('" + Role.MAKER_ROLE + "')")
     @GetMapping("/mine")
     public ResponseEntity<ApiResponse<Page<ServiceRequestDTO>>> getMyRequests(
             @RequestParam(required = false) RequestStatus status,
@@ -58,7 +60,7 @@ public class ServiceRequestController {
     }
 
     /** Requests assigned to me as checker, paginated. CHECKER only. */
-    @PreAuthorize("hasRole('CHECKER')")
+    @PreAuthorize("hasAnyRole('" + Role.CHECKER_ROLE + "')")
     @GetMapping("/assigned")
     public ResponseEntity<ApiResponse<Page<ServiceRequestDTO>>> getAssignedToMe(
             @RequestParam(required = false) RequestStatus status,
@@ -69,6 +71,7 @@ public class ServiceRequestController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('" + Role.MAKER_ROLE + "', '" + Role.CHECKER_ROLE + "')")
     public ResponseEntity<ApiResponse<ServiceRequestDTO>> createRequest(
             @RequestBody RequestBodyDTO requestDTO,
             @AuthenticationPrincipal JwtUser user
@@ -80,7 +83,7 @@ public class ServiceRequestController {
     }
 
     // a MAKER cannot edit requests; a CHECKER edits (and approves / rejects) them
-    @PreAuthorize("hasRole('CHECKER')")
+    @PreAuthorize("hasAnyRole('" + Role.CHECKER_ROLE + "')")
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<ServiceRequestDTO>> updateRequest(
             @PathVariable String id,
@@ -93,6 +96,7 @@ public class ServiceRequestController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('" + Role.MAKER_ROLE + "', '" + Role.CHECKER_ROLE + "')")
     public ResponseEntity<ApiResponse<ServiceRequestDTO>> getRequestById(@PathVariable String id) {
         ServiceRequestDTO request = requestService.getRequestById(id);
 

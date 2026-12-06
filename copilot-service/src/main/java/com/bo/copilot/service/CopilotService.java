@@ -42,6 +42,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class CopilotService {
 
+    //This is a regex, a search pattern for text. It means find "[, then one or more digits, then ]"
     private static final Pattern CITATION_MARK = Pattern.compile("\\[(\\d+)]");
 
     private final KnowledgeClient knowledgeClient;
@@ -134,7 +135,10 @@ public class CopilotService {
         return sb.toString();
     }
 
-    /** Finds [1], [2]... in the answer and builds citations from OUR metadata (never from the model's text). */
+    /**
+     * This method answers one question: "which sources did the model actually use?"
+     * Then it builds the citation list ("Debit Card Services, page 3") from our database data, not from what the model wrote.
+     * **/
     static List<Citation> buildCitations(String answer, List<SearchHit> hits) {
         TreeSet<Integer> used = new TreeSet<>();
         Matcher m = CITATION_MARK.matcher(answer);

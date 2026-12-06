@@ -7,7 +7,6 @@ import com.bo.copilot.dto.CopilotResponse;
 import com.bo.copilot.entity.CopilotRun;
 import com.bo.copilot.llm.RunContext;
 import com.bo.copilot.orchestrator.CopilotOrchestrator;
-import com.bo.copilot.repository.CopilotRunRepository;
 import com.bo.copilot.service.RunTracker;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +27,6 @@ public class CopilotController {
 
     private final CopilotOrchestrator orchestrator;
     private final RunTracker runTracker;
-    private final CopilotRunRepository runRepository;
 
     /** Simple mode: retrieve + grounded answer (no agents). */
     @PostMapping("/ask")
@@ -55,16 +53,14 @@ public class CopilotController {
     /** My own copilot history. */
     @GetMapping("/runs/me")
     public ResponseEntity<ApiResponse<List<CopilotRun>>> myRuns(@AuthenticationPrincipal JwtUser user) {
-        return ResponseEntity.ok(ApiResponse.successList(
-                runRepository.findTop50ByUsernameOrderByCreatedAtDesc(user.username()), "Runs fetched"));
+        return ResponseEntity.ok(ApiResponse.successList(runTracker.findByUser(user.username()), "Runs fetched"));
     }
 
     /** Everyone's runs with tokens and cost: supervisors only. */
     @GetMapping("/runs")
     @PreAuthorize("hasRole('SUPERVISOR')")
     public ResponseEntity<ApiResponse<List<CopilotRun>>> allRuns() {
-        return ResponseEntity.ok(ApiResponse.successList(runRepository.findTop100ByOrderByCreatedAtDesc(),
-                "Runs fetched"));
+        return ResponseEntity.ok(ApiResponse.successList(runTracker.findAll(), "Runs fetched"));
     }
 
     private ResponseEntity<ApiResponse<CopilotResponse>> run(AskRequest request, JwtUser user, String authorization,

@@ -35,6 +35,14 @@ public class IngestionService {
     private final DocumentRepository documentRepository;
     private final ChunkRepository chunkRepository;
 
+    /** All ingested documents. */
+    @Transactional(readOnly = true)
+    public List<DocumentResponse> listDocuments() {
+        return documentRepository.findAll().stream()
+                .map(d -> DocumentResponse.from(d, false))
+                .toList();
+    }
+
     @Transactional
     public DocumentResponse ingest(String fileName, String title, byte[] bytes) throws IOException {
         // 0. same bytes already ingested? -> do nothing

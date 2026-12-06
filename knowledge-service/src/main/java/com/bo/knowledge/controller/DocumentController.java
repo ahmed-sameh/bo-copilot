@@ -2,7 +2,6 @@ package com.bo.knowledge.controller;
 
 import com.bo.common.dto.ApiResponse;
 import com.bo.knowledge.dto.DocumentResponse;
-import com.bo.knowledge.repository.DocumentRepository;
 import com.bo.knowledge.service.IngestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,7 +19,6 @@ import java.util.List;
 public class DocumentController {
 
     private final IngestionService ingestionService;
-    private final DocumentRepository documentRepository;
 
     /** Upload a .pdf or .md file (SUPERVISOR only, see SecurityConfig). */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -35,10 +33,7 @@ public class DocumentController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<DocumentResponse>>> list() {
-        List<DocumentResponse> docs = documentRepository.findAll().stream()
-                .map(d -> DocumentResponse.from(d, false))
-                .toList();
-        return ResponseEntity.ok(ApiResponse.successList(docs, "Documents fetched"));
+        return ResponseEntity.ok(ApiResponse.successList(ingestionService.listDocuments(), "Documents fetched"));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

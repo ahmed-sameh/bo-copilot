@@ -12,8 +12,9 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.util.List;
 
-/** Saves one row per copilot call: tokens, estimated cost, outcome, steps (queryable with SQL). */
+/** Saves one row per copilot call (tokens, estimated cost, outcome, steps) and reads the run history. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -43,5 +44,15 @@ public class RunTracker {
         repository.save(run);
         log.info("copilot run saved outcome={} promptTokens={} completionTokens={} costUsd={}",
                 run.getOutcome(), run.getPromptTokens(), run.getCompletionTokens(), run.getEstimatedCostUsd());
+    }
+
+    /** The latest 50 runs of one user. */
+    public List<CopilotRun> findByUser(String username) {
+        return repository.findTop50ByUsernameOrderByCreatedAtDesc(username);
+    }
+
+    /** The latest 100 runs of everyone. */
+    public List<CopilotRun> findAll() {
+        return repository.findTop100ByOrderByCreatedAtDesc();
     }
 }

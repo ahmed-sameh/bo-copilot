@@ -34,6 +34,8 @@
         <spring-cloud.version>2025.0.3</spring-cloud.version>
         <spring-ai.version>1.1.8</spring-ai.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <lombok.version>1.18.48</lombok.version>
+        <maven.compiler.proc>full</maven.compiler.proc>
     </properties>
 
     <dependencyManagement>

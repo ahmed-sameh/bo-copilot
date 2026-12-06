@@ -19,7 +19,7 @@ interface ChatMessage {
  * The backend has no conversation memory, so in Assist mode the screen sends the last messages
  * with every question (history). That way "make another one with nid X" reuses the previous request.
  * - Quick mode   -> POST /api/copilot/ask    (retrieve + grounded answer)
- * - Assist mode  -> POST /api/copilot/assist (3 agents, can also prepare a request DRAFT)
+ * - Assist mode  -> POST /api/copilot/assist (same answer, can also prepare a request DRAFT)
  */
 @Component({
   selector: 'app-copilot',

@@ -53,7 +53,7 @@ Java 21 · Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · Spring AI 1.1.8 · Pos
 | api-gateway | 8080 | Single entry point: routing, JWT check, correlation ID, CORS | none |
 | auth-service | 8081 | Users, roles, login, issues JWTs (HS256) via common-lib `JwtService` | auth_db |
 | knowledge-service | 8082 | Document ingestion (extract, clean, chunk, embed, index) and hybrid search (pgvector + full-text, RRF) | knowledge_db |
-| copilot-service | 8083 | AI copilot: 3 agents + orchestrator on a local Ollama model; grounded answers with citations | copilot_db |
+| copilot-service | 8083 | AI copilot (RAG) on a local Ollama model: retrieve -> prompt -> LLM -> answer with citations, or refuse | copilot_db |
 | request-service | 8084 | Service requests, approval, simulated execution | request_db |
 | audit-service | 8085 | Audit trail and AI usage: receives events at `POST /internal/audit/events` | audit_db |
 | frontend | 4200 | Angular web app for employees, checkers and supervisors (see [Frontend](#frontend-angular)) | none |
@@ -77,7 +77,7 @@ Every decision stores who decided, the decision, the timestamp and the changes m
 | A. Knowledge base and copilot | knowledge-service, copilot-service | PDF + Markdown ingestion through separate stages (extract → clean → chunk → embed → index), source/page/version metadata, duplicate-ingestion check. Hybrid search (pgvector semantic + Postgres full-text) merged with Reciprocal Rank Fusion (k = 60). Grounded answers with citations, refusal below a similarity threshold, prompt-injection lines stripped at ingestion and ignored in the prompt |
 | B. Service requests | request-service | Request ID, category, requester, validated input fields, status and timestamps, details and change history, decision and execution outcome |
 | C. Approval workflow | request-service | Submit → validate → queue (auto-assigned to a checker) → approve / reject / edit and approve → simulated execution only after approval, with no duplicate execution |
-| D. Multi-agent AI | copilot-service | Knowledge Retrieval, Policy Validation and Request Preparation agents plus an orchestrator; typed records between agents, max 2 iterations, per-step timeout, fallback to plain retrieval + answer. The Request agent can only create a **DRAFT** with the employee's own token, so it can never bypass approval |
+| D. AI copilot | copilot-service | `CopilotService` retrieves passages from knowledge-service, refuses when nothing is close enough, asks the model, and keeps only answers that cite a real source. `RequestDraftService` can turn a message into a request **DRAFT** with the employee's own token, so it can never bypass approval |
 | E. Evaluation | eval cases + [Copilot test questions](#copilot-test-questions) | Retrieval/citation, out-of-scope, ambiguous, prompt-injection, incomplete-request and unauthorized-approval cases |
 | F. Observability and audit | common-lib, audit-service, copilot-service | `X-Correlation-Id` on every log line and service call, a run ID per copilot question, audit trail for requests/approvals/execution, tokens and estimated cost per run in `copilot_runs`, Actuator health endpoints |
 | G. Testing and delivery | `src/test` in each service, Docker Compose | Unit tests, one-command Docker setup, this README |

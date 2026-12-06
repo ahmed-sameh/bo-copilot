@@ -9,7 +9,7 @@
         <version>0.0.1-SNAPSHOT</version>
     </parent>
     <artifactId>copilot-service</artifactId>
-    <description>AI copilot: grounded answers, agents, orchestrator (calls other services via Feign)</description>
+    <description>AI copilot: grounded answers with citations (calls other services via Feign)</description>
 
     <dependencies>
         <dependency>

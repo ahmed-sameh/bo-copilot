@@ -20,7 +20,8 @@ public class AuthSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/internal/**").denyAll()
                         .requestMatchers(ResourceServerSecurityAutoConfiguration.PUBLIC_PATHS).permitAll()
-                        .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/register").hasRole("SUPERVISOR")
                         .requestMatchers(HttpMethod.GET, "/api/users/checkers")
                                 .hasAuthority("SCOPE_" + JwtService.SCOPE_USERS_READ)
                         .requestMatchers("/api/users", "/api/users/**").hasRole("SUPERVISOR")

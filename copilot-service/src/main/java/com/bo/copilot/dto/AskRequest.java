@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * @param question       what the employee typed
- * @param prepareRequest true = also let the Request Preparation Agent build a service-request draft
+ * @param prepareRequest true = also let the copilot build a service-request draft
  * @param history        the last messages of the chat (optional). The backend keeps no memory, the frontend sends it.
  */
 public record AskRequest(@NotBlank @Size(max = 2000) String question, boolean prepareRequest,

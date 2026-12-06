@@ -1,5 +1,6 @@
 package com.bo.copilot.entity;
 
+import com.bo.copilot.llm.LlmReply;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -7,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
+/** One row per copilot question: who asked, what happened, tokens and estimated cost. */
 @Entity
 @Table(name = "copilot_runs")
 @Getter
@@ -31,4 +33,11 @@ public class CopilotRun {
     private long durationMs;
     private String steps;
     private Instant createdAt;
+
+    /** Called after every model call, so the run row knows the total tokens of this question. */
+    public void addUsage(LlmReply reply) {
+        promptTokens += reply.promptTokens();
+        completionTokens += reply.completionTokens();
+        llmCalls++;
+    }
 }

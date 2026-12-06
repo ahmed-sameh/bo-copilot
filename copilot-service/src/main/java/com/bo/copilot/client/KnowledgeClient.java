@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
-/** Talks to knowledge-service. This is the ONLY tool of the Knowledge Retrieval Agent. */
+/** Talks to knowledge-service: semantic search over the approved documents. */
 @FeignClient(name = "knowledge-service")
 public interface KnowledgeClient {
 

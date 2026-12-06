@@ -2,7 +2,6 @@ package com.bo.copilot.llm;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -10,12 +9,9 @@ import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.stereotype.Component;
 
 /**
- * The only class that talks to the model (Ollama through Spring AI's ChatClient).
- * - records token usage in the RunContext
- * - turns "thinking" off: qwen3 / qwen3.5 otherwise think for minutes before answering
- * - removes any <think>...</think> block that is still printed before the answer
+ * The ONLY class that talks to the model (Ollama through Spring AI's ChatClient).
+ * To use another model provider you only change this class.
  */
-@Slf4j
 @Component
 public class LlmClient {
 
@@ -27,25 +23,24 @@ public class LlmClient {
         this.chatClient = builder.build();
     }
 
-    /** Ask the model and get plain text back. */
-    public String chat(String systemPrompt, String userPrompt, RunContext ctx) {
+    /** Send a system prompt + user prompt, get the text answer back. */
+    public LlmReply chat(String systemPrompt, String userPrompt) {
         ChatResponse response = chatClient.prompt()
                 .system(systemPrompt)
                 .user(userPrompt)
-                .options(OllamaChatOptions.builder().disableThinking().build())   // sends "think": false to Ollama
+                .options(OllamaChatOptions.builder().disableThinking().build())   // qwen3: no slow "thinking"
                 .call()
                 .chatResponse();
 
-        Usage usage = response.getMetadata().getUsage();
-        ctx.addUsage(toInt(usage.getPromptTokens()), toInt(usage.getCompletionTokens()));
-
         String text = response.getResult().getOutput().getText();
-        return text == null ? "" : text.replaceAll("(?s)<think>.*?</think>", "").trim();
+        text = text == null ? "" : text.replaceAll("(?s)<think>.*?</think>", "").trim();   // drop thinking text
+
+        Usage usage = response.getMetadata().getUsage();
+        return new LlmReply(text, toInt(usage.getPromptTokens()), toInt(usage.getCompletionTokens()));
     }
 
-    /** Ask the model for JSON and turn it into a Java record. Throws if the model did not return valid JSON. */
-    public <T> T chatForJson(String systemPrompt, String userPrompt, Class<T> type, RunContext ctx) {
-        String text = chat(systemPrompt, userPrompt, ctx);
+    /** Read the JSON object inside the model's text and turn it into a Java record. */
+    public <T> T parseJson(String text, Class<T> type) {
         int start = text.indexOf('{');
         int end = text.lastIndexOf('}');
         if (start < 0 || end <= start) {

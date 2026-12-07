@@ -7,6 +7,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record CopilotProperties(
         int topK,
         double minSimilarity,
+        int maxRounds,
+        int agentTimeoutSeconds,
         double promptPricePer1k,
         double completionPricePer1k) {
 }

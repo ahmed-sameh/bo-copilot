@@ -1,4 +1,4 @@
-package com.bo.copilot.service;
+package com.bo.copilot.agent;
 
 import com.bo.common.dto.ApiResponse;
 import com.bo.copilot.client.RequestClient;
@@ -17,11 +17,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-class RequestDraftServiceTest {
+class RequestAgentTest {
 
     private final LlmClient llm = mock(LlmClient.class);
     private final RequestClient requestClient = mock(RequestClient.class);
-    private final RequestDraftService service = new RequestDraftService(llm, requestClient);
+    private final RequestAgent service = new RequestAgent(llm, requestClient);
 
     private static RequestDraft draft(String category, String nid, Long account, String name, Long cr) {
         return new RequestDraft(category, nid, account, name, cr, "summary", null, null);
@@ -63,12 +63,12 @@ class RequestDraftServiceTest {
 
     @Test
     void checksFieldsPerCategory() {
-        assertThat(RequestDraftService.findMissingFields(draft("UNKNOWN", null, null, null, null)))
+        assertThat(RequestAgent.findMissingFields(draft("UNKNOWN", null, null, null, null)))
                 .containsExactly("category");
-        assertThat(RequestDraftService.findMissingFields(
+        assertThat(RequestAgent.findMissingFields(
                 draft("ACCOUNT_SERVICE_INQUIRY", "12345678901234", null, " ", null)))
                 .containsExactly("customerName");
-        assertThat(RequestDraftService.findMissingFields(
+        assertThat(RequestAgent.findMissingFields(
                 draft("LOAN_SERVICE_INQUIRY", "12345678901234", 5L, null, null)))
                 .containsExactly("commercialRegisterNumber");
     }
@@ -80,9 +80,9 @@ class RequestDraftServiceTest {
                 new ChatTurn("assistant", "m4"), new ChatTurn("user", "m5"), new ChatTurn("assistant", "m6"),
                 new ChatTurn("user", "m7"));
 
-        String prompt = RequestDraftService.withHistory("new one", history);
+        String prompt = RequestAgent.withHistory("new one", history);
 
         assertThat(prompt).doesNotContain("m1").contains("Employee: m7").endsWith("NEW MESSAGE:\nnew one");
-        assertThat(RequestDraftService.withHistory("hi", null)).isEqualTo("hi");
+        assertThat(RequestAgent.withHistory("hi", null)).isEqualTo("hi");
     }
 }

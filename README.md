@@ -77,7 +77,7 @@ Every decision stores who decided, the decision, the timestamp and the changes m
 | A. Knowledge base and copilot | knowledge-service, copilot-service | PDF + Markdown ingestion through separate stages (extract → clean → chunk → embed → index), source/page/version metadata, duplicate-ingestion check. Hybrid search (pgvector semantic + Postgres full-text) merged with Reciprocal Rank Fusion (k = 60). Grounded answers with citations, refusal below a similarity threshold, prompt-injection lines stripped at ingestion and ignored in the prompt |
 | B. Service requests | request-service | Request ID, category, requester, validated input fields, status and timestamps, details and change history, decision and execution outcome |
 | C. Approval workflow | request-service | Submit → validate → queue (auto-assigned to a checker) → approve / reject / edit and approve → simulated execution only after approval, with no duplicate execution |
-| D. AI copilot | copilot-service | `CopilotService` retrieves passages from knowledge-service, refuses when nothing is close enough, asks the model, and keeps only answers that cite a real source. `RequestDraftService` can turn a message into a request **DRAFT** with the employee's own token, so it can never bypass approval |
+| D. Multi-agent AI copilot | copilot-service | Three small agents run by a `CopilotOrchestrator`: `RetrievalAgent` (search), `AnswerAgent` (grounded, cited answer or refusal) and `RequestAgent` (turns a message into a request **DRAFT** with the employee's own token, so it can never bypass approval). Max 2 rounds, a timeout per agent step and a polite fallback. See [Multi-agent workflow](#multi-agent-workflow) |
 | E. Evaluation | eval cases + [Copilot test questions](#copilot-test-questions) | Retrieval/citation, out-of-scope, ambiguous, prompt-injection, incomplete-request and unauthorized-approval cases |
 | F. Observability and audit | common-lib, audit-service, copilot-service | `X-Correlation-Id` on every log line and service call, a run ID per copilot question, audit trail for requests/approvals/execution, tokens and estimated cost per run in `copilot_runs`, Actuator health endpoints |
 | G. Testing and delivery | `src/test` in each service, Docker Compose | Unit tests, one-command Docker setup, this README |
@@ -88,6 +88,31 @@ DRAFT → PENDING_APPROVAL → APPROVED → EXECUTED
                         ↘ REJECTED
 ```
 A scheduled job assigns new submissions to a checker (`PENDING_APPROVAL`), and another one executes `APPROVED` requests once (`EXECUTED`). Execution is simulated: no money moves.
+
+## Multi-agent workflow
+
+copilot-service uses a simple **sequential pipeline with one retry loop**. The orchestrator is the only class that decides which agent runs next; each agent has one job, its own tools, a typed result (a Java record) and a clear stop condition.
+
+```
+              ┌──────────────── CopilotOrchestrator ────────────────┐
+question ──►  │ round 1..2:                                          │
+              │   RetrievalAgent ──RetrievalResult──► AnswerAgent    │
+              │   (round 2 searches 2x more passages if the answer   │
+              │    agent says NOT_ENOUGH_EVIDENCE)                   │
+              │ if "prepare request": RequestAgent ──► RequestDraft  │
+              └──────────────────────────────────────────────────────┘
+                every step: timeout + trace line in copilot_runs.steps
+```
+
+| Agent | Job | Tools | Output | Stops |
+| --- | --- | --- | --- | --- |
+| `RetrievalAgent` | Find the closest passages | knowledge-service hybrid search | `RetrievalResult` | after one search |
+| `AnswerAgent` | Write a cited answer or refuse | the LLM (read only) | `AnswerResult` | after the 0.55 check or one LLM call |
+| `RequestAgent` | Prepare a service-request DRAFT | the LLM, field validation, `RequestClient.createDraft` (write, DRAFT only) | `RequestDraft` | after one extraction, one validation, at most one save |
+
+**Limits and fallback** (`application.yml`): `copilot.max-rounds: 2`, `copilot.agent-timeout-seconds: 120`. If an agent fails or times out, the employee gets a polite refusal instead of an error; if only the request agent fails, the answer is returned without a draft.
+
+**Why this pattern:** it is easy to follow and test, the order of the steps is always the same, and the write tool runs last and can only create a DRAFT, so a supervisor/checker still has to approve every request.
 
 ## Architecture decisions
 - **Microservices instead of a modular monolith** (a bonus item in the requirements). The suggested modules map to services: identity → auth-service, knowledge + retrieval → knowledge-service, copilot → copilot-service, service-request + approval → request-service, audit → audit-service.

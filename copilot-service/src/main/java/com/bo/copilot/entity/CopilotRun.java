@@ -40,4 +40,9 @@ public class CopilotRun {
         completionTokens += reply.completionTokens();
         llmCalls++;
     }
+
+    /** Adds one line to the agent trace, e.g. "retrieval#1 OK 120ms > answer#1 OK 3400ms". */
+    public void addStep(String step) {
+        steps = (steps == null || steps.isEmpty()) ? step : steps + " > " + step;
+    }
 }

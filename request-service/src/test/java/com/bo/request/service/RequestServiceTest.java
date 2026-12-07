@@ -3,6 +3,8 @@ package com.bo.request.service;
 import com.bo.common.enums.AuditActionType;
 import com.bo.common.enums.RequestCategory;
 import com.bo.common.enums.RequestStatus;
+import com.bo.common.security.Role;
+import com.bo.common.security.jwt.JwtUser;
 import com.bo.request.dto.RequestBodyDTO;
 import com.bo.request.dto.RequestCreatedEvent;
 import com.bo.request.dto.ServiceRequestDTO;
@@ -67,8 +69,9 @@ class RequestServiceTest {
 
     @Test
     void unknownIdGivesNotFound() {
+        JwtUser makerJwtUser = new JwtUser("nareman", 1234L, Role.MAKER);
         when(repository.findById("missing")).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> service.getRequestById("missing")).isInstanceOf(RequestNotFoundException.class);
+        assertThatThrownBy(() -> service.getRequestById("missing", makerJwtUser)).isInstanceOf(RequestNotFoundException.class);
     }
 
     @Test

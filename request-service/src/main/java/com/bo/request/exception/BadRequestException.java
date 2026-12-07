@@ -24,6 +24,6 @@ public class BadRequestException extends RuntimeException {
     }
 
     public static BadRequestException invalid(String field, String reason, String message) {
-        return new BadRequestException(field, "INVALID",field + " is invalid.");
+        return new BadRequestException(field, reason, message);
     }
 }

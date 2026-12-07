@@ -40,6 +40,8 @@ spring:
 copilot:
   top-k: 5                     # chunks sent to the model
   min-similarity: 0.55         # below this cosine similarity we refuse without asking the model
+  max-rounds: 2                # orchestrator: at most 2 retrieve -> answer rounds
+  agent-timeout-seconds: 120   # each agent step must finish in time (a local model can be slow)
   # Local Ollama costs nothing. These are reference prices (USD per 1K tokens) of a small cloud model,
   # so the report can show what the same traffic would cost. Set both to 0 to record 0.
   prompt-price-per-1k: 0.00015

@@ -1,4 +1,4 @@
-package com.bo.copilot.service;
+package com.bo.copilot.agent;
 
 import com.bo.common.dto.ApiResponse;
 import com.bo.copilot.client.RequestClient;
@@ -11,7 +11,7 @@ import com.bo.copilot.llm.Prompts;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,16 +20,18 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Turns the employee's message into a service-request DRAFT:
- *   1. the model extracts the fields as JSON
- *   2. we check the fields (same rules as request-service)
- *   3. complete -> save it in request-service as DRAFT with the employee's own token
+ * AGENT 3 - Request agent.
+ * Job:        turn the employee's message into a service-request DRAFT.
+ * Tools:      the LLM (extract fields as JSON), findMissingFields (validation) and
+ *             RequestClient.createDraft (the WRITE tool: it can only create a DRAFT, never submit or approve).
+ * Input:      the message + chat history.   Output: RequestDraft (typed record).
+ * Stops:      after one extraction, one validation and at most one save.
  * The copilot can never submit or approve: the employee and the supervisor still do that.
  */
 @Slf4j
-@Service
+@Component
 @RequiredArgsConstructor
-public class RequestDraftService {
+public class RequestAgent {
 
     private static final Set<String> CATEGORIES =
             Set.of("CARD_SERVICE_INQUIRY", "ACCOUNT_SERVICE_INQUIRY", "LOAN_SERVICE_INQUIRY");
@@ -60,7 +62,7 @@ public class RequestDraftService {
     }
 
     /** The text shown in the chat when we return a draft instead of an answer. */
-    static String message(RequestDraft draft) {
+    public static String message(RequestDraft draft) {
         if (draft.requestId() != null) {
             return "I prepared the request and saved it as a DRAFT (id " + draft.requestId()
                     + "). Please review it and submit it yourself.";

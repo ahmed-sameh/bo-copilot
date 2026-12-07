@@ -1,6 +1,8 @@
 package com.bo.request.service;
 import com.bo.common.enums.RequestStatus;
 import com.bo.common.enums.AuditActionType;
+import com.bo.common.security.Role;
+import com.bo.common.security.jwt.JwtUser;
 import com.bo.request.dto.RequestBodyDTO;
 import com.bo.request.dto.RequestCreatedEvent;
 import com.bo.request.dto.ServiceRequestDTO;
@@ -15,9 +17,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+
 import static com.bo.request.entity.ServiceRequest.*;
 
 @Slf4j
@@ -97,15 +102,18 @@ public class RequestService {
 
     @Transactional
     public ServiceRequestDTO updateRequest(String id, RequestBodyDTO requestDTO) {
+        ServiceRequest entity = requestRepository.findById(id)
+                .orElseThrow(() -> new RequestNotFoundException(id));
+
         ServiceRequestValidator.validateRequiredFields(requestDTO);
-        ServiceRequest request = requestRepository.findById(id).orElseThrow(() -> new RequestNotFoundException(id));
+        ServiceRequestValidator.validateStatusTransition(entity.getStatus(), requestDTO.getStatus());
 
-        request.setCategory(requestDTO.getCategory());
-        request.setDetails(RequestMapper.toDetails(requestDTO));
-        request.setUpdatedAt(Instant.now());
-        request.setStatus(requestDTO.getStatus());
+        entity.setCategory(requestDTO.getCategory());
+        entity.setDetails(RequestMapper.toDetails(requestDTO));
+        entity.setUpdatedAt(Instant.now());
+        entity.setStatus(requestDTO.getStatus());
 
-        ServiceRequest saved = requestRepository.save(request);
+        ServiceRequest saved = requestRepository.save(entity);
         AuditActionType actionTaken = AuditActionType.fromStatusOnUpdate(saved.getStatus());
         eventPublisher.publishEvent(new RequestCreatedEvent(
                 saved.getId(),
@@ -119,9 +127,14 @@ public class RequestService {
         return RequestMapper.toDTO(saved);
     }
 
-    public ServiceRequestDTO getRequestById(String id) {
+    public ServiceRequestDTO getRequestById(String id, JwtUser jwtUser) {
         ServiceRequest entity = requestRepository.findById(id)
                 .orElseThrow(() -> new RequestNotFoundException(id));
+        if (jwtUser != null && jwtUser.role() == Role.MAKER) {
+            if (!Objects.equals(entity.getCreatedBy(), jwtUser.username())) {
+                throw new AccessDeniedException("You are not allowed to access this request");
+            }
+        }
         return RequestMapper.toDTO(entity);
     }
 

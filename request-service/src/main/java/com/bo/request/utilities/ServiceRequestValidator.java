@@ -1,5 +1,6 @@
 package com.bo.request.utilities;
 
+import com.bo.common.enums.RequestStatus;
 import com.bo.request.dto.RequestBodyDTO;
 import com.bo.request.exception.BadRequestException;
 
@@ -51,4 +52,46 @@ public final class ServiceRequestValidator {
             throw BadRequestException.missing(field);
         }
     }
+
+    public static void validateStatusTransition(RequestStatus currentStatus, RequestStatus targetStatus) {
+        if (currentStatus == null) {
+            throw BadRequestException.invalid("status", "MISSING_CURRENT_STATUS", "Current request status must not be null");
+        }
+
+        // If no target status is supplied on an update, keep the existing status.
+        if (targetStatus == null || currentStatus == targetStatus) {
+            return;
+        }
+
+        if (currentStatus == RequestStatus.EXECUTED) {
+            throw BadRequestException.invalid(
+                    "status", "ALREADY_EXECUTED", "Executed requests cannot be modified or transitioned");
+        }
+
+        if (targetStatus == RequestStatus.EXECUTED) {
+            throw BadRequestException.invalid(
+                    "status", "MANUAL_EXECUTE_FORBIDDEN", "Status cannot be set to EXECUTED via update");
+        }
+
+
+        if (targetStatus == RequestStatus.DRAFT) {
+            throw BadRequestException.invalid(
+                    "status", "INVALID_DRAFT_TRANSITION", "Requests cannot be returned to DRAFT status");
+        }
+
+        boolean allowed = switch (currentStatus) {
+            case DRAFT -> targetStatus == RequestStatus.PENDING_APPROVAL;
+            case PENDING_APPROVAL -> targetStatus == RequestStatus.APPROVED || targetStatus == RequestStatus.REJECTED;
+            case APPROVED -> targetStatus == RequestStatus.EXECUTED;
+            case REJECTED, EXECUTED -> false;
+        };
+
+        if (!allowed) {
+            throw BadRequestException.invalid(
+                    "status",
+                    "INVALID_STATUS_TRANSITION",
+                    "Cannot transition request status from " + currentStatus + " to " + targetStatus);
+        }
+    }
+
 }

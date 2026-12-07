@@ -18,7 +18,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-
 @RestController
 @RequestMapping(Constants.API_BASE_PATH + "/requests")
 @RequiredArgsConstructor
@@ -97,8 +96,8 @@ public class ServiceRequestController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('" + Role.MAKER_ROLE + "', '" + Role.CHECKER_ROLE + "')")
-    public ResponseEntity<ApiResponse<ServiceRequestDTO>> getRequestById(@PathVariable String id) {
-        ServiceRequestDTO request = requestService.getRequestById(id);
+    public ResponseEntity<ApiResponse<ServiceRequestDTO>> getRequestById(@PathVariable String id, @AuthenticationPrincipal JwtUser jwtUser) {
+        ServiceRequestDTO request = requestService.getRequestById(id, jwtUser);
 
         return ResponseEntity.ok(ApiResponse.success(request, Constants.REQUEST_FETCHED));
     }
